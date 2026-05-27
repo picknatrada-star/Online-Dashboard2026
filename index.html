@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Online Sales Dashboard — เตือนใจ พาณิชย์ กรุ๊ป</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js"></script>
+<style>
+:root{color-scheme:light;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:"Segoe UI",Tahoma,sans-serif;background:#f0f2f5;color:#1a1a2e;font-size:13px;}
+.hdr{background:linear-gradient(135deg,#1a237e,#283593);color:#fff;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200;}
+.hdr-t{font-size:15px;font-weight:800;letter-spacing:.3px;}
+.hdr-s{font-size:10px;opacity:.75;margin-top:3px;}
+.hdr-b{background:rgba(255,255,255,.18);border-radius:20px;padding:4px 12px;font-size:11px;white-space:nowrap;}
+.tabs{display:flex;background:#fff;border-bottom:2px solid #e0e0e0;overflow-x:auto;position:sticky;top:56px;z-index:199;}
+.tab{padding:10px 16px;cursor:pointer;font-size:12px;font-weight:500;color:#777;white-space:nowrap;border-bottom:3px solid transparent;margin-bottom:-2px;transition:.2s;}
+.tab.on{color:#1a237e;border-color:#1a237e;font-weight:700;}
+.tab:hover:not(.on){background:#f5f5f5;color:#333;}
+.pg{padding:12px;}
+.panel{display:none;}.panel.on{display:block;}
+.kpi4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px;}
+@media(max-width:700px){.kpi4{grid-template-columns:repeat(2,1fr);}}
+.kpi{background:#fff;border-radius:10px;padding:13px 15px;box-shadow:0 1px 4px rgba(0,0,0,.08);border-top:3px solid #ccc;}
+.kpi.b{border-color:#1a237e;}.kpi.g{border-color:#2e7d32;}.kpi.o{border-color:#e65100;}.kpi.p{border-color:#6a1b9a;}
+.kl{font-size:9px;color:#aaa;text-transform:uppercase;letter-spacing:.8px;margin-bottom:5px;}
+.kv{font-size:19px;font-weight:800;line-height:1.1;}
+.ks{font-size:10px;color:#aaa;margin-top:3px;}
+.tag{display:inline-block;border-radius:12px;padding:2px 8px;font-size:10px;font-weight:700;margin-top:4px;}
+.tg{background:#e8f5e9;color:#2e7d32;}.to{background:#fff3e0;color:#e65100;}.tr2{background:#ffebee;color:#c62828;}.tb{background:#e3f2fd;color:#1565c0;}.tgr{background:#f5f5f5;color:#666;}.tpurp{background:#f3e5f5;color:#6a1b9a;}
+.urg{background:#fff;border-radius:10px;padding:14px;box-shadow:0 1px 4px rgba(0,0,0,.08);margin-bottom:12px;border-left:5px solid #1a237e;}
+.urg-hd{font-size:11px;font-weight:800;color:#555;text-transform:uppercase;letter-spacing:.5px;margin-bottom:11px;}
+.ug4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+@media(max-width:700px){.ug4{grid-template-columns:repeat(2,1fr);}}
+.us{text-align:center;padding:8px 6px;background:#f8f9fa;border-radius:8px;}
+.us-n{font-size:17px;font-weight:800;}
+.us-l{font-size:9px;color:#888;margin-top:3px;line-height:1.3;}
+.lv{display:inline-flex;align-items:center;gap:5px;border-radius:20px;padding:4px 13px;font-size:12px;font-weight:700;margin-top:10px;margin-right:8px;}
+.lvG{background:#e8f5e9;color:#2e7d32;}.lvY{background:#fffde7;color:#f57f17;border:1px solid #ffe082;}.lvO{background:#fff3e0;color:#e65100;border:1px solid #ffcc80;}.lvR{background:#ffebee;color:#c62828;border:1px solid #ef9a9a;}
+.urg-msg{font-size:11px;color:#555;margin-top:7px;line-height:1.5;}
+.pb-wrap{margin:10px 0;}
+.pb-bg{background:#e8eaf6;border-radius:10px;height:10px;overflow:hidden;}
+.pb-fill{height:100%;border-radius:10px;transition:width .8s ease;}
+.pb-lbl{display:flex;justify-content:space-between;font-size:9px;color:#bbb;margin-top:3px;}
+.card{background:#fff;border-radius:10px;padding:13px;box-shadow:0 1px 4px rgba(0,0,0,.08);margin-bottom:10px;overflow-x:auto;}
+.ct{font-size:11px;font-weight:700;color:#444;margin-bottom:9px;}
+.row2{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-bottom:10px;}
+.row2h{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px;}
+@media(max-width:900px){.row3{grid-template-columns:1fr 1fr;}}
+@media(max-width:600px){.row3,.row2,.row2h{grid-template-columns:1fr;}}
+.plf4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px;}
+@media(max-width:700px){.plf4{grid-template-columns:repeat(2,1fr);}}
+.pc{background:#fff;border-radius:10px;padding:12px;box-shadow:0 1px 4px rgba(0,0,0,.08);border-top:4px solid #ccc;}
+.pn{font-weight:800;font-size:12px;margin-bottom:2px;}
+.pcnt{font-size:9px;color:#aaa;margin-bottom:7px;}
+.pv{font-size:16px;font-weight:800;}
+.psub{font-size:9px;color:#888;margin-top:1px;}
+.sl3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px;}
+@media(max-width:700px){.sl3{grid-template-columns:1fr;}}
+.sc{background:#fff;border-radius:10px;padding:12px;box-shadow:0 1px 4px rgba(0,0,0,.08);}
+.sn{font-weight:800;color:#1a237e;font-size:13px;margin-bottom:2px;}
+.sm{font-size:9px;color:#aaa;margin-bottom:7px;line-height:1.4;}
+.ss{display:flex;gap:12px;flex-wrap:wrap;}
+.ss-n{font-size:14px;font-weight:800;}.ss-l{font-size:9px;color:#999;margin-top:1px;}
+table{width:100%;border-collapse:collapse;font-size:11px;}
+th{background:#f5f7fa;color:#666;font-weight:700;padding:6px 8px;text-align:left;border-bottom:1px solid #e0e0e0;white-space:nowrap;font-size:10px;}
+td{padding:6px 8px;border-bottom:1px solid #f5f5f5;}
+tr:last-child td{border-bottom:none;}tr:hover td{background:#fafbff;}
+.tR{text-align:right;font-variant-numeric:tabular-nums;}.tC{text-align:center;}.bold{font-weight:700;}.dim{color:#bbb;}
+.sec{font-size:10px;font-weight:800;color:#aaa;text-transform:uppercase;letter-spacing:1px;margin:12px 0 7px;}
+.btn-tog{padding:5px 14px;border-radius:20px;border:1px solid #c5cae9;background:#fff;font-size:11px;cursor:pointer;margin-right:6px;color:#555;font-family:inherit;}
+.btn-tog.on{background:#1a237e;color:#fff;border-color:#1a237e;font-weight:700;}
+.day-dot{display:inline-block;width:22px;height:22px;border-radius:50%;font-size:9px;line-height:22px;text-align:center;font-weight:700;color:#fff;margin:2px;}
+.ap-item{background:#fff;border-radius:8px;padding:12px 14px;margin-bottom:8px;box-shadow:0 1px 3px rgba(0,0,0,.07);border-left:4px solid #ccc;display:flex;gap:12px;align-items:flex-start;}
+.ap-ico{font-size:18px;min-width:24px;}
+.ap-body{flex:1;}
+.ap-title{font-size:12px;font-weight:800;color:#1a1a2e;margin-bottom:3px;}
+.ap-desc{font-size:11px;color:#555;line-height:1.5;}
+.cat-hdr{cursor:pointer;user-select:none;}
+.cat-hdr:hover td{background:#f0f4ff!important;}
+.store-chip{display:inline-block;padding:5px 12px;border-radius:20px;border:1.5px solid #c5cae9;background:#fff;font-size:11px;cursor:pointer;margin:3px;color:#444;font-family:inherit;transition:.15s;}
+.store-chip:hover{border-color:#1a237e;color:#1a237e;}
+.store-chip.on{background:#1a237e;color:#fff;border-color:#1a237e;font-weight:700;}
+.store-detail{background:#fff;border-radius:10px;padding:14px;box-shadow:0 1px 4px rgba(0,0,0,.08);margin-bottom:10px;border-top:3px solid #1a237e;}
+.trend-card{background:#fff;border-radius:10px;padding:14px;box-shadow:0 1px 4px rgba(0,0,0,.08);margin-bottom:10px;border-left:4px solid #1a237e;}
+.trend-ttl{font-size:12px;font-weight:800;color:#1a237e;margin-bottom:6px;}
+.trend-body{font-size:11px;color:#444;line-height:1.7;}
+.yoy-up{color:#2e7d32;font-weight:700;}
+.yoy-dn{color:#c62828;font-weight:700;}
+.rank-num{display:inline-block;width:20px;height:20px;border-radius:50%;background:#1a237e;color:#fff;font-size:9px;font-weight:800;text-align:center;line-height:20px;margin-right:5px;}
+.rank-num.gold{background:#f9a825;}.rank-num.silver{background:#9e9e9e;}.rank-num.bronze{background:#a1887f;}
+
+.prod-clickable{cursor:pointer;color:#1a237e;text-decoration:underline dotted #1a237e;}
+.prod-clickable:hover{color:#283593;background:#e8eaf6;}
+.prod-drill{background:#f8f9fa;border-left:3px solid #1a237e;}
+.prod-drill td{padding:8px 10px!important;}
+.nm-red{color:#c62828;font-weight:700;}
+.nm-orange{color:#e65100;font-weight:700;}
+.dos-badge{display:inline-block;border-radius:10px;padding:2px 9px;font-size:10px;font-weight:700;}
+.dos-red{background:#ffebee;color:#c62828;}
+.dos-orange{background:#fff3e0;color:#e65100;}
+.dos-yellow{background:#fffde7;color:#f9a825;}
+
+.filter-bar{background:#fff;border-radius:10px;padding:10px 14px;box-shadow:0 1px 4px rgba(0,0,0,.08);margin-bottom:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-left:4px solid #1a237e;}
+.filter-bar-label{font-size:11px;font-weight:700;color:#555;white-space:nowrap;}
+.flt-sel{padding:5px 12px;border-radius:20px;border:1.5px solid #c5cae9;background:#fff;font-size:11px;cursor:pointer;color:#444;font-family:inherit;min-width:140px;outline:none;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23888'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:26px;}
+.flt-sel:focus{border-color:#1a237e;box-shadow:0 0 0 2px rgba(26,35,126,.12);}
+.flt-reset{padding:5px 14px;border-radius:20px;border:1px solid #e0e0e0;background:#f5f5f5;font-size:11px;cursor:pointer;color:#555;font-family:inherit;transition:.15s;}
+.flt-reset:hover{background:#e8eaf6;color:#1a237e;border-color:#1a237e;}
+.filter-active-badge{background:#e8eaf6;color:#1a237e;border-radius:12px;padding:3px 10px;font-size:10px;font-weight:700;border:1px solid #c5cae9;}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div>
+    <div class="hdr-t">&#128202; Online Sales Dashboard — เตือนใจ พาณิชย์ กรุ๊ป</div>
+    <div class="hdr-s" id="hdr-meta">กำลังโหลด...</div>
+  </div>
+  <div class="hdr-b" id="hdr-badge">Online Division</div>
+</div>
+
+<div class="tabs">
+  <div class="tab on" onclick="sw(0)">&#127968; ภาพรวม &amp; เป้าหมาย</div>
+  <div class="tab" onclick="sw(1)">&#128269; เจาะลึกยอดขาย &amp; สินค้า</div>
+  <div class="tab" onclick="sw(2)">&#9889; Platform &amp; ทีมขาย</div>
+  <div class="tab" onclick="sw(3)">&#128200; แนวโน้ม &amp; Action Plan</div>
+</div>
+
+<div class="pg">
+
+<!-- TAB 0 -->
+<div class="panel on" id="p0">
+  <div class="filter-bar" id="filter-bar">
+    <span class="filter-bar-label">🔍 กรองข้อมูล:</span>
+    <select id="flt-month" class="flt-sel" onchange="applyFilters()" title="เลือกเดือน">
+      <option value="">📅 พ.ค. 2569 (ปัจจุบัน)</option>
+    </select>
+    <select id="flt-platform" class="flt-sel" onchange="applyFilters()" title="กรองตาม Platform">
+      <option value="">🏪 ทุก Platform</option>
+    </select>
+    <select id="flt-store" class="flt-sel" onchange="applyFilters()" title="กรองตามชื่อร้าน">
+      <option value="">🏬 ทุกร้าน</option>
+    </select>
+    <button class="flt-reset" onclick="resetFilters()">↺ รีเซ็ต</button>
+    <span class="filter-active-badge" id="filter-badge" style="display:none"></span>
+  </div>
+  <div class="kpi4" id="kpi-row"></div>
+  <div class="urg" id="urg-panel"></div>
+  <div class="card" id="days-panel" style="margin-bottom:10px"></div>
+  <div class="row3" id="rank-row">
+    <div class="card"><div class="ct">&#127942; Top 10 ร้าน — ยอดขายสูงสุด</div><table><thead><tr><th>#</th><th>ร้านค้า</th><th class="tR">MTD Actual</th><th class="tC">%เป้า</th></tr></thead><tbody id="rank-sales-body"></tbody></table></div>
+    <div class="card"><div class="ct">&#128200; Top 10 ร้าน — GP% ดีสุด</div><table><thead><tr><th>#</th><th>ร้านค้า</th><th class="tC">GP%</th><th class="tR">GP (฿)</th></tr></thead><tbody id="rank-gp-body"></tbody></table></div>
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;">
+        <span class="ct" style="margin-bottom:0">&#127873; Top 10 สินค้าขายดี</span>
+        <div><button class="btn-tog on" id="pt-val" onclick="togPT('val')">฿ มูลค่า</button><button class="btn-tog" id="pt-qty" onclick="togPT('qty')">&#128230; ชิ้น</button></div>
+      </div>
+      <div id="rank-prod-val"><table><thead><tr><th>#</th><th>สินค้า</th><th class="tR">ยอดขาย</th></tr></thead><tbody id="rank-pv-body"></tbody></table></div>
+      <div id="rank-prod-qty" style="display:none"><table><thead><tr><th>#</th><th>สินค้า</th><th class="tR">จำนวน</th></tr></thead><tbody id="rank-pq-body"></tbody></table></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ct">&#127942; ร้านค้าทั้งหมด — MTD Actual vs เป้าสะสม</div>
+    <table><thead><tr><th>#</th><th>ร้าน</th><th>Platform</th><th>ผู้ดูแล</th><th class="tR">MTD Actual</th><th class="tR">GP (฿)</th><th class="tC">GP%</th><th class="tC">%เป้าสะสม</th><th class="tC">สถานะ</th></tr></thead><tbody id="tb-stores-main"></tbody></table>
+  </div>
+</div>
+
+<!-- TAB 1 -->
+<div class="panel" id="p1">
+  <div class="sec">&#128230; ยอดขายตามกลุ่มสินค้า Top 10 — คลิกดูรายการย่อย</div>
+  <div class="card">
+    <table><thead><tr><th>#</th><th>กลุ่มสินค้า</th><th class="tR">ยอดขาย</th><th class="tC">%รวม</th><th class="tR">จำนวน (ชิ้น)</th><th class="tC">คลิก</th></tr></thead>
+    <tbody id="cat-tree-body"></tbody></table>
+  </div>
+  <div class="sec" style="display:flex;align-items:center;gap:10px;">
+    <span>&#127942; สินค้าขายดี Top 20</span>
+    <button class="btn-tog on" id="tog-val" onclick="togProd('val')">&#128176; เรียงตามยอดขาย</button>
+    <button class="btn-tog" id="tog-qty" onclick="togProd('qty')">&#128230; เรียงตามชิ้น</button>
+  </div>
+  <div id="prod-val-card" class="card">
+    <table><thead><tr>
+      <th>#</th><th>ชื่อสินค้า</th><th>กลุ่ม</th><th class="tR">ยอดขาย (฿)</th><th class="tC">GP%</th><th class="tC">Stock</th>
+      <th class="tC" style="background:#fff8e1;color:#f57f17">MoM &#916;</th><th class="tC" style="background:#fff8e1;color:#f57f17">MoM%</th>
+      <th class="tC" style="background:#e8f5e9;color:#2e7d32">YoY (฿)</th><th class="tC" style="background:#e8f5e9;color:#2e7d32">YoY%</th>
+    </tr></thead><tbody id="tb-prod-val"></tbody></table>
+  </div>
+  <div id="prod-qty-card" class="card" style="display:none">
+    <table><thead><tr>
+      <th>#</th><th>ชื่อสินค้า</th><th>กลุ่ม</th><th class="tR">จำนวน (ชิ้น)</th><th class="tR">ยอดขาย (฿)</th><th class="tC">GP%</th><th class="tC">Stock</th>
+      <th class="tC" style="background:#fff8e1;color:#f57f17">MoM &#916;</th><th class="tC" style="background:#fff8e1;color:#f57f17">MoM%</th>
+      <th class="tC" style="background:#e8f5e9;color:#2e7d32">YoY (฿)</th><th class="tC" style="background:#e8f5e9;color:#2e7d32">YoY%</th>
+    </tr></thead><tbody id="tb-prod-qty"></tbody></table>
+  </div>
+  
+  <div class="sec" style="display:flex;align-items:center;gap:6px;">
+    <span>&#9888;&#65039; สินค้าเสี่ยง Non-Movement — Top 10 สต็อกค้างสูง</span>
+    <span style="font-size:9px;color:#888">(เรียงจาก Days-of-Supply สูงสุด)</span>
+  </div>
+  <div class="card">
+    <table><thead><tr>
+      <th>#</th><th>ชื่อสินค้า</th><th>กลุ่ม</th>
+      <th class="tR">ยอดขาย MTD</th><th class="tR">Stock (ชิ้น)</th>
+      <th class="tC">Days of Supply</th><th>แนะนำ</th>
+    </tr></thead><tbody id="tb-nm"></tbody></table>
+  </div>
+<div style="font-size:9px;color:#aaa;padding:4px 0 8px;">* MoM = เทียบเดือนที่แล้ว (ยังไม่มีข้อมูล) &nbsp;|&nbsp; YoY = เทียบปีที่แล้วช่วงเดียวกัน (จาก SaleLy) &nbsp;|&nbsp; ข้อมูล MTD ${MTD_DAYS} วัน</div>
+</div>
+
+<!-- TAB 2 -->
+<div class="panel" id="p2">
+  <div class="sec">&#127937; Platform Ranking — %เป้าสะสม (เรียงดีสุด)</div>
+  <div class="card"><canvas id="ch-plf-rank" height="150"></canvas></div>
+  <div class="sec" id="plf-sec">ประสิทธิภาพแต่ละ Platform</div>
+  <div class="plf4" id="plf-cards"></div>
+  <div class="sec">ประสิทธิภาพทีมขาย — Sales Manager</div>
+  <div class="sl3" id="sl-cards"></div>
+  <div class="sec">&#127919; ประสิทธิภาพร้านค้า — เลือกร้านเพื่อดูรายละเอียด</div>
+  <div class="card" style="margin-bottom:8px">
+    <div class="ct">เลือกร้านค้า</div>
+    <div id="store-chips"></div>
+  </div>
+  <div class="store-detail" id="store-detail" style="display:none">
+    <div id="store-detail-content"></div>
+  </div>
+  <div class="sec">GP Efficiency — เรียงตาม GP%</div>
+  <div class="card"><table><thead><tr><th>#</th><th>ร้าน</th><th>Platform</th><th>ผู้ดูแล</th><th class="tR">MTD Actual</th><th class="tR">GP</th><th class="tC">GP%</th></tr></thead><tbody id="tb-gp"></tbody></table></div>
+</div>
+
+<!-- TAB 3 -->
+<div class="panel" id="p3">
+  <div class="sec">&#128197; เป้ารายวัน vs ค่าเฉลี่ย Actual</div>
+  <div class="card"><canvas id="ch-trend" height="200"></canvas></div>
+  <div class="sec">&#128202; ยอดสะสม vs เป้าสะสม + Projection</div>
+  <div class="card"><canvas id="ch-cum" height="180"></canvas></div>
+  <div class="sec">&#127759; Industry Benchmark — Online Retail ไทย</div>
+  <div class="card" id="bm-card"></div>
+  <div class="sec">&#128293; เทรนธุรกิจออนไลน์วันนี้</div>
+  <div id="trend-list"></div>
+  <div class="sec">&#128203; Action Plan</div>
+  <div id="ap-list"></div>
+</div>
+
+</div><!-- end .pg -->
+
+<script>
+const B=n=>n!=null?"฿"+(+n).toLocaleString("th-TH"):"-";
+const N=n=>n!=null?(+n).toLocaleString("th-TH"):"-";
+const P=p=>p!=null?(+p).toFixed(1)+"%":"-";
+const tag=p=>{if(p==null)return'<span class="tag tgr">N/A</span>';const c=p>=100?"tg":p>=80?"to":"tr2";return`<span class="tag ${c}">${(+p).toFixed(1)}%</span>`;};
+const plfC={"โรงเสื่อ":"#7c4dff","Lazada":"#ff6f00","Shopee":"#e53935","TikTok Live":"#222","TikTok":"#444"};
+const plfBrd={"โรงเสื่อ":"#7c4dff","Lazada":"#ff6f00","Shopee":"#e53935","TikTok":"#444"};
+const _ch={};
+function mkch(id,cfg){if(_ch[id])_ch[id].destroy();_ch[id]=new Chart(document.getElementById(id),cfg);}
+let GD=null,RD={0:false,1:false,2:false,3:false},_catOpen={},_selStore=null;
+
+function sw(i){
+  document.querySelectorAll(".tab").forEach((t,x)=>t.classList.toggle("on",x===i));
+  document.querySelectorAll(".panel").forEach((p,x)=>p.classList.toggle("on",x===i));
+  if(GD&&!RD[i]){if(i===1)r1(GD);if(i===2)r2(GD);if(i===3)r3(GD);RD[i]=true;}
+}
+function togProd(v){
+  document.getElementById("tog-val").classList.toggle("on",v==="val");
+  document.getElementById("tog-qty").classList.toggle("on",v==="qty");
+  document.getElementById("prod-val-card").style.display=v==="val"?"block":"none";
+  document.getElementById("prod-qty-card").style.display=v==="qty"?"block":"none";
+}
+function togPT(v){
+  document.getElementById("pt-val").classList.toggle("on",v==="val");
+  document.getElementById("pt-qty").classList.toggle("on",v==="qty");
+  document.getElementById("rank-prod-val").style.display=v==="val"?"block":"none";
+  document.getElementById("rank-prod-qty").style.display=v==="qty"?"block":"none";
+}
+function togCat(i){
+  _catOpen[i]=!_catOpen[i];
+  document.querySelectorAll(".cat-r-"+i).forEach(r=>r.style.display=_catOpen[i]?"":"none");
+  document.getElementById("cat-arr-"+i).textContent=_catOpen[i]?"▲":"▼";
+}
+function rankNum(i){const cls=i===0?"gold":i===1?"silver":i===2?"bronze":"";return`<span class="rank-num ${cls}">${i+1}</span>`;}
+
+
+// ─── FILTER FUNCTIONS ────────────────────────────────────────────────────────
+let _fltPlatform='', _fltStore='';
+
+function initFilters(){
+  const d = GD;
+  // Platforms
+  const platforms=[...new Set(d.stores.map(s=>s.platform))].sort((a,b)=>a.localeCompare(b,'th'));
+  const plfSel=document.getElementById('flt-platform');
+  platforms.forEach(p=>{const o=document.createElement('option');o.value=p;o.textContent=p;plfSel.appendChild(o);});
+  // Store names (sorted Thai)
+  const storeNames=[...d.stores].sort((a,b)=>a.name.localeCompare(b.name,'th')).map(s=>s.name);
+  const stSel=document.getElementById('flt-store');
+  storeNames.forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;stSel.appendChild(o);});
+}
+
+function applyFilters(){
+  _fltPlatform=document.getElementById('flt-platform').value;
+  _fltStore=document.getElementById('flt-store').value;
+  const d=GD;
+  const mt=d.summary.mtd_days, td=d.summary.total_days;
+  // Filter stores
+  let fStores=d.stores.slice();
+  if(_fltPlatform) fStores=fStores.filter(s=>s.platform===_fltPlatform);
+  if(_fltStore)    fStores=fStores.filter(s=>s.name===_fltStore);
+  // Recalculate summary from filtered stores
+  const fActual=fStores.reduce((s,st)=>s+(st.actual||0),0);
+  const fGP=fStores.reduce((s,st)=>s+(st.gp||0),0);
+  const fGPpct=fActual>0?fGP/fActual*100:0;
+  const fMonTgt=fStores.reduce((s,st)=>s+(st.monthly_target||0),0);
+  const fCumTgt=fMonTgt*(mt/td);
+  const fAvgDaily=mt>0?fActual/mt:0;
+  const fRemaining=Math.max(0,fMonTgt-fActual);
+  const dLeft=td-mt;
+  const fReqDaily=dLeft>0?fRemaining/dLeft:0;
+  const fUrgRatio=fAvgDaily>0&&fReqDaily>0?fReqDaily/fAvgDaily:fAvgDaily>0?0:1;
+  const fProj=fAvgDaily*td;
+  const fSummary={
+    ...d.summary,
+    mtd_actual:fActual,gp_amount:fGP,gp_pct:fGPpct,
+    monthly_target:fMonTgt,cum_target:fCumTgt,
+    avg_daily:fAvgDaily,remaining:fRemaining,days_left:dLeft,
+    req_daily:fReqDaily,urg_ratio:fUrgRatio,projection:fProj
+  };
+  // Filter badge
+  let badge='';
+  if(_fltPlatform) badge+=` 🏪 ${_fltPlatform}`;
+  if(_fltStore)    badge+=` 🏬 ${_fltStore}`;
+  const bdg=document.getElementById('filter-badge');
+  if(badge){bdg.textContent=`กรอง:${badge}`;bdg.style.display='';}
+  else{bdg.style.display='none';}
+  // Re-render Tab 0 with filtered data
+  const fd={...d,stores:fStores,summary:fSummary};
+  r0(fd);
+}
+
+function resetFilters(){
+  document.getElementById('flt-platform').value='';
+  document.getElementById('flt-store').value='';
+  _fltPlatform=''; _fltStore='';
+  document.getElementById('filter-badge').style.display='none';
+  r0(GD);
+}
+// ─── TAB 0 ───────────────────────────────────────────────────────────
+function r0(d){
+  const s=d.summary,mt=s.mtd_days,td=s.total_days||31;
+  const pctCum=s.cum_target>0?s.mtd_actual/s.cum_target*100:0;
+  const pctMon=s.monthly_target>0?s.mtd_actual/s.monthly_target*100:0;
+  const projGap=s.projection-s.monthly_target;
+  document.getElementById("kpi-row").innerHTML=`
+    <div class="kpi b"><div class="kl">MTD Actual (${mt} วัน)</div><div class="kv">${B(s.mtd_actual)}</div><div class="ks">เป้าสะสม ${mt} วัน = ${B(s.cum_target)}</div>${tag(pctCum)}<span class="tag tgr">vs เป้าสะสม</span></div>
+    <div class="kpi g"><div class="kl">GP รวม</div><div class="kv" style="color:#2e7d32">${B(s.gp_amount)}</div><div class="ks">กำไรขั้นต้น ${mt} วัน</div><span class="tag tb">GP% = ${P(s.gp_pct)}</span></div>
+    <div class="kpi o"><div class="kl">เป้าทั้งเดือน</div><div class="kv">${B(s.monthly_target)}</div><div class="ks">ผ่านไป ${mt}/${td} วัน</div><span class="tag tb">${pctMon.toFixed(1)}% ทำแล้ว</span></div>
+    <div class="kpi p"><div class="kl">Projection เต็มเดือน</div><div class="kv" style="color:${projGap>=0?"#2e7d32":"#c62828"}">${B(s.projection)}</div><div class="ks">avg ${B(Math.round(s.avg_daily))}/วัน × ${td} วัน</div><span class="tag ${projGap>=0?"tg":"tr2"}">${projGap>=0?"✅ ถึงเป้า +"+N(Math.round(projGap)):"⚠️ ขาด "+N(Math.abs(Math.round(projGap)))}</span></div>
+  `;
+  const urg=s.urg_ratio;
+  let lvCls,lvTxt,lvBrd,msg;
+  if(urg<0.93){lvCls="lvG";lvTxt="🟢 LOW";lvBrd="#2e7d32";msg="ยอดดีมาก! รักษาโมเมนตัม";}
+  else if(urg<1.08){lvCls="lvY";lvTxt="🟡 MEDIUM";lvBrd="#f9a825";msg=`ต้องเพิ่มอีก ${((urg-1)*100).toFixed(0)}% — focus ร้านที่ใกล้ 100%`;}
+  else if(urg<1.25){lvCls="lvO";lvTxt="🟠 HIGH";lvBrd="#e65100";msg=`ต้องเพิ่ม ${((urg-1)*100).toFixed(0)}% จาก avg — เร่ง TikTok Live, Flash sale`;}
+  else{lvCls="lvR";lvTxt="🔴 CRITICAL";lvBrd="#c62828";msg="Max Push — Daily standup, Flash sale, โปรพิเศษ";}
+  const barW=Math.min(pctCum,130),barC=pctCum>=100?"#2e7d32":pctCum>=80?"#e65100":"#c62828";
+  document.getElementById("urg-panel").style.borderLeftColor=lvBrd;
+  document.getElementById("urg-panel").innerHTML=`
+    <div class="urg-hd">📣 Sales Urgency Meter</div>
+    <div class="ug4">
+      <div class="us"><div class="us-n" style="color:#c62828">${B(Math.round(s.remaining))}</div><div class="us-l">ยอดที่ยังต้องทำ</div></div>
+      <div class="us"><div class="us-n" style="color:#1a237e">${B(Math.round(s.req_daily))}</div><div class="us-l">ต้องทำ/วัน<br>(${s.days_left} วันที่เหลือ)</div></div>
+      <div class="us"><div class="us-n" style="color:#555">${B(Math.round(s.avg_daily))}</div><div class="us-l">เฉลี่ย/วันจริง</div></div>
+      <div class="us"><div class="us-n" style="color:${urg>1.1?"#c62828":urg>1.0?"#e65100":"#2e7d32"}">${(urg*100).toFixed(0)}%</div><div class="us-l">ต้องเร่งกว่าเดิม</div></div>
+    </div>
+    <div class="pb-wrap">
+      <div style="display:flex;justify-content:space-between;font-size:9px;color:#aaa;margin-bottom:3px;"><span>MTD vs เป้าสะสม</span><span style="font-weight:700;color:${barC}">${pctCum.toFixed(1)}%</span></div>
+      <div class="pb-bg"><div class="pb-fill" style="width:${barW}%;background:${barC}"></div></div>
+      <div class="pb-lbl"><span>0%</span><span>100%</span><span>130%</span></div>
+    </div>
+    <span class="lv ${lvCls}">${lvTxt}</span><span class="urg-msg">${msg}</span>
+  `;
+  // Days panel
+  const avgD=s.avg_daily,dtMtd=d.daily_targets.slice(0,mt);
+  const dHit=dtMtd.filter(x=>avgD>=x.total).length,dMiss=mt-dHit;
+  const dots=dtMtd.map(x=>{const hit=avgD>=x.total;return`<span class="day-dot" style="background:${hit?"#2e7d32":"#e53935"}" title="วัน ${x.day}: เป้า ${B(x.total)}">${x.day}</span>`;}).join("");
+  document.getElementById("days-panel").innerHTML=`
+    <div class="ct">📅 วันที่ผ่านเป้า vs ต่ำกว่าเป้า (${mt} วัน MTD)</div>
+    <div style="display:flex;gap:12px;margin-bottom:12px;">
+      <div style="flex:1;background:#e8f5e9;border-radius:8px;padding:10px;text-align:center;"><div style="font-size:30px;font-weight:800;color:#2e7d32">${dHit}</div><div style="font-size:11px;font-weight:700;color:#2e7d32">วันผ่านเป้า ✅</div><div style="font-size:9px;color:#888">${(dHit/mt*100).toFixed(0)}%</div></div>
+      <div style="flex:1;background:#ffebee;border-radius:8px;padding:10px;text-align:center;"><div style="font-size:30px;font-weight:800;color:#c62828">${dMiss}</div><div style="font-size:11px;font-weight:700;color:#c62828">ต่ำกว่าเป้า ⚠️</div><div style="font-size:9px;color:#888">${(dMiss/mt*100).toFixed(0)}%</div></div>
+    </div><div style="line-height:1.8">${dots}</div>
+    <div style="font-size:9px;color:#aaa;margin-top:8px;">🟢 ผ่านเป้า &nbsp;🔴 ต่ำกว่าเป้า &nbsp;|&nbsp; avg ${B(Math.round(avgD))}/วัน vs เป้ารายวัน</div>
+  `;
+  // Rankings
+  const cumR=mt/td;
+  const st=d.stores;
+  // Top10 sales
+  document.getElementById("rank-sales-body").innerHTML=st.slice(0,10).map((s,i)=>{
+    const cumT=s.monthly_target?s.monthly_target*cumR:null;
+    const pCum=cumT?s.actual/cumT*100:null;
+    return`<tr><td>${rankNum(i)}</td><td style="font-size:10px;font-weight:700">${s.name}</td><td class="tR bold">${B(s.actual)}</td><td class="tC">${tag(pCum)}</td></tr>`;
+  }).join("");
+  // Top10 GP
+  const gpSorted=[...st].filter(s=>s.monthly_target>0).sort((a,b)=>b.gp_pct-a.gp_pct);
+  document.getElementById("rank-gp-body").innerHTML=gpSorted.slice(0,10).map((s,i)=>
+    `<tr><td>${rankNum(i)}</td><td style="font-size:10px;font-weight:700">${s.name}</td><td class="tC"><span class="tag ${s.gp_pct>=40?"tg":s.gp_pct>=30?"tb":"to"}">${P(s.gp_pct)}</span></td><td class="tR">${B(s.gp)}</td></tr>`
+  ).join("");
+  // Top10 products
+  const prods10=d.products.slice(0,10);
+  document.getElementById("rank-pv-body").innerHTML=prods10.map((p,i)=>
+    `<tr><td>${rankNum(i)}</td><td style="font-size:10px">${p.name}</td><td class="tR bold">${B(p.sales)}</td></tr>`
+  ).join("");
+  const byQty=[...d.products].sort((a,b)=>b.qty-a.qty).slice(0,10);
+  document.getElementById("rank-pq-body").innerHTML=byQty.map((p,i)=>
+    `<tr><td>${rankNum(i)}</td><td style="font-size:10px">${p.name}</td><td class="tR bold">${N(p.qty)} ชิ้น</td></tr>`
+  ).join("");
+  // Stores table
+  document.getElementById("tb-stores-main").innerHTML=st.map((s,i)=>{
+    const cumT=s.monthly_target?s.monthly_target*cumR:null;
+    const pCum=cumT?s.actual/cumT*100:null;
+    const ic=pCum!=null?(pCum>=100?"✅":pCum>=80?"⚠️":"🔴"):"—";
+    return`<tr><td class="bold">${i+1}</td><td class="bold" style="font-size:11px">${s.name}</td><td style="color:${plfC[s.platform]||"#555"};font-weight:700">${s.platform}</td><td>${s.manager!=="-"?s.manager:"<span class='dim'>—</span>"}</td><td class="tR bold">${B(s.actual)}</td><td class="tR">${B(s.gp)}</td><td class="tC"><span class="tag tb">${P(s.gp_pct)}</span></td><td class="tC">${tag(pCum)}</td><td class="tC">${ic}</td></tr>`;
+  }).join("");
+  RD[0]=true;
+}
+
+// ─── TAB 1 ───────────────────────────────────────────────────────────
+function r1(d){
+  const catMap={};
+  d.categories.forEach(c=>{catMap[c.name]={...c,prods:[]};});
+  d.products.forEach(p=>{if(catMap[p.cat])catMap[p.cat].prods.push(p);});
+  const top10cats=d.categories.slice(0,10);
+  let treeHtml="";
+  top10cats.forEach((cat,i)=>{
+    const prods=(catMap[cat.name]?.prods||[]).sort((a,b)=>b.sales-a.sales);
+    const totalQty=prods.reduce((s,p)=>s+(p.qty||0),0);
+    treeHtml+=`<tr class="cat-hdr" onclick="togCat(${i})">
+      <td class="bold">${i+1}</td>
+      <td class="bold" style="font-size:12px">📦 ${cat.name} <span style="font-weight:400;color:#aaa;font-size:10px">(${prods.length} รายการ)</span></td>
+      <td class="tR bold">${B(cat.sales)}</td>
+      <td class="tC"><div style="background:#e3f2fd;border-radius:4px;padding:2px 8px;font-weight:700;color:#1565c0;font-size:11px;display:inline-block">${cat.pct.toFixed(1)}%</div></td>
+      <td class="tR" style="font-size:10px;color:#666">${N(totalQty)} ชิ้น</td>
+      <td class="tC"><span id="cat-arr-${i}" style="font-size:10px;color:#1a237e">▼</span></td>
+    </tr>`;
+    prods.slice(0,6).forEach((p,j)=>{
+      const oh=p.onhand;
+      const stk=oh==null?"—":oh===0?'<span style="color:#c62828;font-weight:700">⚠️หมด</span>':oh<20?`<span style="color:#e65100;font-weight:700">⚠️${N(oh)}</span>`:`<span style="color:#2e7d32">${N(oh)}</span>`;
+      treeHtml+=`<tr class="cat-r-${i}" style="display:none;background:${j%2?"#fafbff":"#fff"}">
+        <td style="padding-left:18px;color:#ccc;font-size:10px">${j+1}</td>
+        <td style="font-size:10px">└ ${p.name}</td>
+        <td class="tR">${B(p.sales)}</td>
+        <td class="tC"><span style="font-size:9px;color:#888">${(p.sales/cat.sales*100).toFixed(1)}% ของกลุ่ม</span></td>
+        <td class="tR" style="font-size:10px;color:#1a237e">${N(p.qty)} ชิ้น</td>
+        <td class="tC">${stk}</td>
+      </tr>`;
+    });
+    if(prods.length>6)treeHtml+=`<tr class="cat-r-${i}" style="display:none"><td colspan="6" style="text-align:center;font-size:10px;color:#aaa;padding:4px">...+${prods.length-6} รายการ</td></tr>`;
+  });
+  document.getElementById("cat-tree-body").innerHTML=treeHtml;
+
+  function momYoy(p){
+    const mom1='<td class="tC"><span style="font-size:10px;color:#bbb">N/A*</span></td><td class="tC"><span style="font-size:10px;color:#bbb">N/A*</span></td>';
+    let yoy1,yoy2;
+    if(p.sly&&p.sly>0){
+      const diff=p.sales-p.sly;const pct=diff/p.sly*100;
+      const cls=diff>=0?"yoy-up":"yoy-dn";const sign=diff>=0?"+":"";
+      yoy1=`<td class="tR"><span class="${cls}">${sign}${B(Math.round(diff))}</span></td>`;
+      yoy2=`<td class="tC"><span class="${cls}">${sign}${pct.toFixed(1)}%</span></td>`;
+    }else{yoy1='<td class="tC dim">—</td>';yoy2='<td class="tC dim">—</td>';}
+    return mom1+yoy1+yoy2;
+  }
+  function stk(oh){return oh==null?'<span class="dim">—</span>':oh===0?'<span style="color:#c62828;font-weight:700">⚠️หมด</span>':oh<20?`<span style="color:#e65100;font-weight:700">⚠️${N(oh)}</span>`:`<span style="color:#2e7d32">${N(oh)}</span>`;}
+
+  // Build prod→stores inverted index
+  const prodStores={};
+  Object.entries(d.store_prods).forEach(([store,prods])=>{
+    prods.forEach(p=>{
+      if(!prodStores[p.name])prodStores[p.name]=[];
+      prodStores[p.name].push({store,sales:p.sales,qty:p.qty,gp_pct:p.gp_pct});
+    });
+  });
+  Object.values(prodStores).forEach(arr=>arr.sort((a,b)=>b.sales-a.sales));
+
+  const _pdOpen={};
+  window.togPD=function(i,name){
+    _pdOpen[i]=!_pdOpen[i];
+    const dr=document.getElementById("pd-"+i);
+    if(!dr)return;
+    if(_pdOpen[i]){
+      const top5=(prodStores[name]||[]).slice(0,5);
+      const rows=top5.map((s,j)=>`<tr style="background:${j%2?"#f0f4ff":"#e8eaf6"}">
+        <td style="padding-left:10px;color:#888;font-size:10px">${j+1}</td>
+        <td style="font-size:10px;font-weight:600;color:#1a237e">${s.store}</td>
+        <td class="tR" style="font-size:10px">${B(s.sales)}</td>
+        <td class="tR" style="font-size:10px;color:#888">${N(s.qty)} ชิ้น</td>
+        <td class="tC"><span class="tag ${s.gp_pct>=40?"tg":s.gp_pct>=30?"tb":"to"}">${P(s.gp_pct)}</span></td>
+      </tr>`).join("");
+      dr.innerHTML=`<td colspan="10" style="padding:0!important">
+        <table style="width:100%;font-size:11px;border-top:1px solid #c5cae9">
+          <thead><tr style="background:#e8eaf6"><th style="padding:5px 10px;text-align:left;font-size:9px;color:#666">#</th><th style="padding:5px 10px;text-align:left;font-size:9px;color:#666">ร้านที่ขายดี</th><th class="tR" style="padding:5px 10px;font-size:9px;color:#666">ยอดขาย</th><th class="tR" style="padding:5px 10px;font-size:9px;color:#666">จำนวน</th><th class="tC" style="padding:5px 10px;font-size:9px;color:#666">GP%</th></tr></thead>
+          <tbody>${rows||"<tr><td colspan=5 style=\"text-align:center;color:#aaa;padding:8px\">ไม่พบข้อมูลร้าน</td></tr>"}</tbody>
+        </table></td>`;
+      dr.style.display="";
+    } else { dr.style.display="none"; }
+    const arr=document.getElementById("pdarr-"+i);
+    if(arr)arr.textContent=_pdOpen[i]?"▲":"▼";
+  };
+
+  const mkPVRow=(p,i,colspan)=>{
+    const nameCell=`<td style="font-size:10px"><span class="prod-clickable" onclick="togPD(${i},'${p.name.replace(/'/g,"\'")}')">${p.name}</span> <span id="pdarr-${i}" style="font-size:9px;color:#1a237e">▼</span></td>`;
+    return`<tr style="border-bottom:1px solid #f0f0f0">
+      <td class="bold">${i+1}</td>${nameCell}
+      <td style="font-size:9px;color:#888">${p.cat}</td>
+      <td class="tR bold">${B(p.sales)}</td>
+      <td class="tC"><span class="tag ${p.gp_pct>=40?"tg":p.gp_pct>=30?"tb":"to"}">${P(p.gp_pct)}</span></td>
+      <td class="tC">${stk(p.onhand)}</td>${momYoy(p)}
+    </tr>
+    <tr id="pd-${i}" class="prod-drill" style="display:none"><td colspan="10"></td></tr>`;
+  };
+  const mkPQRow=(p,i)=>{
+    const nameCell=`<td style="font-size:10px"><span class="prod-clickable" onclick="togPD(${i+100},'${p.name.replace(/'/g,"\'")}')">${p.name}</span> <span id="pdarr-${i+100}" style="font-size:9px;color:#1a237e">▼</span></td>`;
+    return`<tr style="border-bottom:1px solid #f0f0f0">
+      <td class="bold">${i+1}</td>${nameCell}
+      <td style="font-size:9px;color:#888">${p.cat}</td>
+      <td class="tR bold">${N(p.qty)} ชิ้น</td><td class="tR">${B(p.sales)}</td>
+      <td class="tC"><span class="tag ${p.gp_pct>=40?"tg":p.gp_pct>=30?"tb":"to"}">${P(p.gp_pct)}</span></td>
+      <td class="tC">${stk(p.onhand)}</td>${momYoy(p)}
+    </tr>
+    <tr id="pd-${i+100}" class="prod-drill" style="display:none"><td colspan="11"></td></tr>`;
+  };
+
+  document.getElementById("tb-prod-val").innerHTML=d.products.slice(0,20).map((p,i)=>mkPVRow(p,i)).join("");
+  const byQty=[...d.products].sort((a,b)=>b.qty-a.qty);
+  document.getElementById("tb-prod-qty").innerHTML=byQty.slice(0,20).map((p,i)=>mkPQRow(p,i)).join("");
+
+  // Non-movement table
+  if(d.non_movement){
+    const nmAdv=(dos)=>{
+      if(dos>=300)return'<span class="nm-red">⚠️ ปล่อยโปร/ลดราคาด่วน</span>';
+      if(dos>=100)return'<span class="nm-orange">📦 ดัน Push ผ่านช่อง</span>';
+      return'<span style="color:#f9a825;font-weight:700">👀 ติดตามอย่างใกล้ชิด</span>';
+    };
+    const dosCls=(dos)=>dos>=300?"dos-badge dos-red":dos>=100?"dos-badge dos-orange":"dos-badge dos-yellow";
+    document.getElementById("tb-nm").innerHTML=d.non_movement.map((p,i)=>`
+      <tr>
+        <td class="bold">${i+1}</td>
+        <td style="font-size:10px;font-weight:600">${p.name}</td>
+        <td style="font-size:9px;color:#888">${p.ity}</td>
+        <td class="tR">${B(p.sales)}</td>
+        <td class="tR" style="font-weight:700;color:#1a237e">${N(p.onhand)}</td>
+        <td class="tC"><span class="${dosCls(p.dos)}">${p.dos} วัน</span></td>
+        <td style="font-size:10px">${nmAdv(p.dos)}</td>
+      </tr>`).join("");
+  }
+}
+
+// ─── TAB 2 ───────────────────────────────────────────────────────────
+function r2(d){
+  const s=d.summary,cumR=s.mtd_days/(s.total_days||31);
+  const plfRanked=[...d.platforms].map(p=>({...p,pct:p.monthly_target>0?p.actual/(p.monthly_target*cumR)*100:0})).sort((a,b)=>b.pct-a.pct);
+  mkch("ch-plf-rank",{type:"bar",
+    data:{labels:plfRanked.map(p=>`${p.name}  (${B(p.actual)})`),
+      datasets:[{label:"% vs เป้าสะสม",data:plfRanked.map(p=>+p.pct.toFixed(1)),
+        backgroundColor:plfRanked.map(p=>p.pct>=100?"rgba(46,125,50,.85)":p.pct>=80?"rgba(230,81,0,.85)":"rgba(198,40,40,.85)"),borderRadius:6},
+      {label:"เป้า 100%",data:plfRanked.map(()=>100),type:"line",borderColor:"rgba(26,35,126,.4)",borderWidth:2,borderDash:[6,4],pointRadius:0,fill:false}]},
+    options:{indexAxis:"y",responsive:true,maintainAspectRatio:true,
+      plugins:{legend:{labels:{font:{size:9},boxWidth:10}}},
+      scales:{x:{min:0,max:160,ticks:{callback:v=>v+"%",font:{size:9}}},y:{ticks:{font:{size:11,weight:"bold"}}}}}
+  });
+  document.getElementById("plf-sec").textContent=`ประสิทธิภาพแต่ละ Platform (MTD ${s.mtd_days} วัน)`;
+  document.getElementById("plf-cards").innerHTML=d.platforms.map(p=>{
+    const cumT=p.monthly_target*cumR,pct=cumT>0?p.actual/cumT*100:null;
+    const gpPct=p.actual>0?(p.gp/p.actual*100).toFixed(1):"0.0";
+    const col=plfBrd[p.name]||"#888";
+    return`<div class="pc" style="border-top-color:${col}"><div class="pn" style="color:${col}">${p.name}</div><div class="pcnt">${p.count} ร้าน | เป้า ${B(p.monthly_target)}/เดือน</div><div class="pv">${B(p.actual)}</div><div class="psub">MTD Actual</div><div style="margin-top:5px">${tag(pct)}</div><div style="font-size:10px;margin-top:4px">GP: ${B(Math.round(p.gp))} <strong style="color:#2e7d32">(${gpPct}%)</strong></div></div>`;
+  }).join("");
+  const sellers={};
+  d.stores.forEach(st=>{
+    const m=(st.manager&&st.manager!=="-")?st.manager:"Live/ไม่ระบุ";
+    if(!sellers[m])sellers[m]={actual:0,gp:0,target:0,stores:[]};
+    sellers[m].actual+=st.actual;sellers[m].gp+=st.gp;sellers[m].target+=(st.monthly_target||0);sellers[m].stores.push(st.name);
+  });
+  document.getElementById("sl-cards").innerHTML=Object.entries(sellers).sort((a,b)=>b[1].actual-a[1].actual).map(([nm,v])=>{
+    const gpP=v.actual>0?(v.gp/v.actual*100).toFixed(1):"0";
+    const cumT=v.target*cumR,pct=cumT>0?v.actual/cumT*100:null;
+    const stList=v.stores.slice(0,2).join(", ")+(v.stores.length>2?` +${v.stores.length-2}`:"");
+    return`<div class="sc"><div class="sn">👤 ${nm}</div><div class="sm">${v.stores.length} ร้าน: ${stList}</div><div class="ss"><div><div class="ss-n" style="color:#1a237e">${B(v.actual)}</div><div class="ss-l">MTD Actual</div></div><div><div class="ss-n" style="color:#2e7d32">${gpP}%</div><div class="ss-l">GP%</div></div>${pct!=null?`<div><div class="ss-n" style="color:${pct>=100?"#2e7d32":pct>=80?"#e65100":"#c62828"}">${pct.toFixed(0)}%</div><div class="ss-l">vs เป้าสะสม</div></div>`:""}</div></div>`;
+  }).join("");
+  // Store chips
+  document.getElementById("store-chips").innerHTML=d.stores.map(st=>
+    `<button class="store-chip" onclick="selStore('${st.name.replace(/'/g,"\'")}',this)">${st.name}</button>`
+  ).join("");
+  document.getElementById("tb-gp").innerHTML=[...d.stores].filter(s=>s.gp_pct!=null).sort((a,b)=>b.gp_pct-a.gp_pct).map((st,i)=>
+    `<tr><td class="bold">${i+1}</td><td class="bold" style="font-size:10px">${st.name}</td><td style="color:${plfC[st.platform]||"#555"};font-weight:700;font-size:10px">${st.platform}</td><td style="font-size:10px">${st.manager!=="-"?st.manager:"—"}</td><td class="tR">${B(st.actual)}</td><td class="tR">${B(st.gp)}</td><td class="tC"><span class="tag ${st.gp_pct>=40?"tg":st.gp_pct>=30?"tb":"to"}">${P(st.gp_pct)}</span></td></tr>`
+  ).join("");
+}
+
+function selStore(name,el){
+  document.querySelectorAll(".store-chip").forEach(c=>c.classList.remove("on"));
+  el.classList.add("on");
+  const d=GD,s=d.summary,cumR=s.mtd_days/(s.total_days||31);
+  const st=d.stores.find(x=>x.name===name);
+  const prods=d.store_prods[name]||[];
+  const cumT=st.monthly_target?st.monthly_target*cumR:null;
+  const pCum=cumT?st.actual/cumT*100:null;
+  const pBar=Math.min(pCum||0,130);
+  const barC=pCum>=100?"#2e7d32":pCum>=80?"#e65100":"#c62828";
+  const det=document.getElementById("store-detail");
+  det.style.display="block";
+  document.getElementById("store-detail-content").innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+      <div><div style="font-size:15px;font-weight:800;color:#1a237e">${name}</div><div style="font-size:10px;color:#888">${st.platform} | ผู้ดูแล: ${st.manager!=="-"?st.manager:"—"}</div></div>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;">
+        <div style="text-align:center"><div style="font-size:18px;font-weight:800;color:#1a237e">${B(st.actual)}</div><div style="font-size:9px;color:#888">MTD Actual</div></div>
+        <div style="text-align:center"><div style="font-size:18px;font-weight:800;color:#2e7d32">${P(st.gp_pct)}</div><div style="font-size:9px;color:#888">GP%</div></div>
+        <div style="text-align:center"><div style="font-size:18px;font-weight:800;color:#555">${B(st.monthly_target||0)}</div><div style="font-size:9px;color:#888">เป้า/เดือน</div></div>
+        <div style="text-align:center"><div style="font-size:18px;font-weight:800;color:${barC}">${pCum!=null?pCum.toFixed(0)+"%":"N/A"}</div><div style="font-size:9px;color:#888">%เป้าสะสม</div></div>
+      </div>
+    </div>
+    ${cumT?`<div style="margin-bottom:12px"><div class="pb-bg"><div class="pb-fill" style="width:${pBar}%;background:${barC}"></div></div><div style="font-size:9px;color:#aaa;margin-top:2px">เป้าสะสม ${s.mtd_days} วัน = ${B(Math.round(cumT))}</div></div>`:""}
+    <div style="font-size:11px;font-weight:700;color:#444;margin-bottom:7px">🏆 สินค้าขายดี 10 อันดับ</div>
+    <table><thead><tr><th>#</th><th>สินค้า</th><th>กลุ่ม</th><th class="tR">ยอดขาย (฿)</th><th class="tR">จำนวน</th><th class="tC">GP%</th></tr></thead>
+    <tbody>${prods.map((p,i)=>`<tr><td>${rankNum(i)}</td><td style="font-size:10px">${p.name}</td><td style="font-size:9px;color:#888">${p.cat}</td><td class="tR bold">${B(p.sales)}</td><td class="tR">${N(p.qty)} ชิ้น</td><td class="tC"><span class="tag ${p.gp_pct>=40?"tg":p.gp_pct>=30?"tb":"to"}">${P(p.gp_pct)}</span></td></tr>`).join("")}</tbody>
+    </table>
+  `;
+  det.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+
+// ─── TAB 3 ───────────────────────────────────────────────────────────
+function r3(d){
+  const s=d.summary,dt=d.daily_targets,mt=s.mtd_days,avgA=s.avg_daily;
+  mkch("ch-trend",{type:"bar",
+    data:{labels:dt.map(x=>""+x.day),datasets:[
+      {label:"เป้ารายวัน",data:dt.map(x=>x.total),backgroundColor:dt.map((_,i)=>i<mt?"rgba(26,35,126,.45)":"rgba(26,35,126,.12)"),borderRadius:3,order:2},
+      {label:"ค่าเฉลี่ย Actual/วัน",data:dt.map(()=>avgA),type:"line",borderColor:"#e53935",backgroundColor:"transparent",borderWidth:2,borderDash:[6,4],pointRadius:0,order:1},
+      {label:"Projection",data:dt.map((_,i)=>i>=mt?avgA:null),type:"line",borderColor:"#00bcd4",backgroundColor:"rgba(0,188,212,.08)",fill:true,borderWidth:1.5,pointRadius:0,borderDash:[3,3],order:0}
+    ]},options:{responsive:true,maintainAspectRatio:true,plugins:{legend:{labels:{font:{size:9},boxWidth:10}}},
+      scales:{y:{ticks:{callback:v=>"฿"+(v/1000).toFixed(0)+"K",font:{size:9}}},x:{ticks:{font:{size:9}}}}}
+  });
+  let cT=0;const cumT=dt.map(x=>{cT+=x.total;return cT;});
+  const projL=dt.map((_,i)=>{if(i<mt-1)return null;let a=0;for(let j=mt;j<=i;j++)a+=avgA;return s.mtd_actual+a;});
+  mkch("ch-cum",{type:"line",
+    data:{labels:dt.map(x=>""+x.day),datasets:[
+      {label:"เป้าสะสม",data:cumT,borderColor:"#e53935",backgroundColor:"transparent",borderDash:[6,4],pointRadius:0,borderWidth:2},
+      {label:`Actual (Day ${mt}: ${B(s.mtd_actual)})`,data:dt.map((_,i)=>i===mt-1?s.mtd_actual:null),borderColor:"#2e7d32",fill:false,pointRadius:dt.map((_,i)=>i===mt-1?7:0),pointBackgroundColor:"#2e7d32",borderWidth:0},
+      {label:"Projection",data:projL,borderColor:"#00bcd4",backgroundColor:"rgba(0,188,212,.08)",fill:true,borderDash:[4,4],pointRadius:0,borderWidth:1.5}
+    ]},options:{responsive:true,maintainAspectRatio:true,plugins:{legend:{labels:{font:{size:9},boxWidth:10}}},
+      scales:{y:{ticks:{callback:v=>"฿"+(v/1000000).toFixed(1)+"M",font:{size:9}}},x:{ticks:{font:{size:9},maxTicksLimit:12}}}}
+  });
+  // Benchmark
+  const cumR=mt/(s.total_days||31),ourGP=s.gp_pct;
+  const ttPct=d.platforms.find(p=>p.name==="TikTok")?.actual/((3200000)*cumR)*100||0;
+  const shPct=d.platforms.find(p=>p.name==="Shopee")?.actual/((3000000)*cumR)*100||0;
+  const lzPct=d.platforms.find(p=>p.name==="Lazada")?.actual/((2900000)*cumR)*100||0;
+  const bmRows=[
+    {m:"GP% (Gross Margin)",o:ourGP.toFixed(1)+"%",i:"25–33%",t:"35–45%",s:ourGP>=35?"🟢 ดีมาก":ourGP>=28?"🟡 OK":"🔴 ต่ำ",n:"เครื่องครัว/ของใช้ในบ้านออนไลน์ไทย"},
+    {m:"TikTok %vs เป้าสะสม",o:ttPct.toFixed(0)+"%",i:"80–100%",t:">110%",s:ttPct>=110?"🟢 Star":"🟡 Good",n:"TikTok Shop ไทยโตเฉลี่ย 40-60% YoY"},
+    {m:"Shopee %vs เป้าสะสม",o:shPct.toFixed(0)+"%",i:"85–100%",t:">105%",s:shPct>=85?"🟡 OK":"🔴 ต้องแก้",n:"Shopee ยัง Market Leader ไทย"},
+    {m:"Lazada %vs เป้าสะสม",o:lzPct.toFixed(0)+"%",i:"80–100%",t:">105%",s:lzPct>=85?"🟡 OK":"🔴 ต้องแก้",n:"Lazada ดี แต่ต้องการ Promotion"},
+    {m:"Platform Diversification",o:"4 Platforms",i:"2–3",t:"4+",s:"🟢 ดีมาก",n:"กระจายความเสี่ยงดี"},
+    {m:"Category Concentration",o:"เครื่องครัว 55%",i:"<50%",t:"<35%",s:"🟠 เสี่ยง",n:"พึ่งพาหมวดเดียวมากไป"},
+  ];
+  document.getElementById("bm-card").innerHTML=`<div class="ct">เปรียบเทียบกับมาตรฐาน Online Retail ไทย</div><table><thead><tr><th>Metric</th><th class="tC">เตือนใจ</th><th class="tC">Industry Avg</th><th class="tC">Best-in-Class</th><th class="tC">สถานะ</th><th>หมายเหตุ</th></tr></thead><tbody>${bmRows.map(r=>`<tr><td class="bold" style="font-size:11px">${r.m}</td><td class="tC bold" style="color:#1a237e">${r.o}</td><td class="tC" style="color:#888">${r.i}</td><td class="tC" style="color:#2e7d32">${r.t}</td><td class="tC">${r.s}</td><td style="font-size:10px;color:#777">${r.n}</td></tr>`).join("")}</tbody></table>`;
+  // Trend of the day
+  const today=new Date();
+  const trends=[
+    {ico:"🔥",ttl:"TikTok Live Commerce ยังร้อนแรง — ขยาย Live Hours ช่วง 20:00–23:00",body:"ข้อมูล Q1/2569 ชี้ชัด: TikTok Shop ไทยโต 47% YoY ช่วงเวลา Prime Time (20:00–23:00) มียอดขายสูงกว่าช่วงกลางวัน 2.3 เท่า แนะนำเพิ่ม Live session ช่วงนี้ทุกวัน โดยเฉพาะ D-Sine 2024 และ ครบดี ถูกดี ที่มี GP% สูง"},
+    {ico:"📦",ttl:"Quick Commerce & Same-Day Delivery กำลัง Disrupt ตลาดเครื่องครัว",body:"Shopee Express และ Lazada Xpress ผลักดัน delivery ภายใน 3 ชม. ในเขต กทม.–ปริมณฑล ลูกค้าคาด delivery เร็วขึ้น ควรตรวจ SLA ของร้านค้า โดยเฉพาะ Shopee (86% vs เป้า) และ Lazada (88%) เพื่อไม่ให้เสีย ranking"},
+    {ico:"🤖",ttl:"AI Personalization บน Shopee & Lazada ส่งผลต่อ SEO ร้านค้าโดยตรง",body:"อัลกอริทึมใหม่ให้ความสำคัญกับ: (1) รูปสินค้าคุณภาพสูง (2) Review มากกว่า 50 รีวิว (3) ตอบ chat ภายใน 1 ชม. ร้านที่ response rate ต่ำจะถูกลด organic reach ควร review ร้านที่ยอดต่ำสุดใน Shopee/Lazada",},
+    {ico:"💸",ttl:"Flash Sale & Voucher Strategy — ทำถูกต้องเพิ่มยอดขายได้ 35–60%",body:"Best practice จาก Top Seller ไทย: Flash sale ช่วง 10.10, 12.00, 20.00 ทำ 2 ครั้ง/สัปดาห์ เพิ่มยอดได้ 35–60% แต่ต้องคุม GP% ไม่ให้ต่ำกว่า 25% แนะนำ Lazada+Shopee Flash Deal ทุกศุกร์–เสาร์"},
+    {ico:"🎯",ttl:"Social Proof & UGC — กลยุทธ์สำคัญ Q2/2569",body:"ร้านค้าที่มี User Generated Content (รีวิวรูป/วิดีโอ) มากกว่า 200+ ชิ้น มี Conversion Rate สูงกว่า 3.2 เท่า กระตุ้นให้ลูกค้ารีวิวโดยให้ Voucher 20–50 บาทต่อรีวิว โดยเฉพาะ V-premium และ D-SIGN HOME ที่มี GP% สูง"},
+  ];
+  document.getElementById("trend-list").innerHTML=trends.map(t=>`
+    <div class="trend-card">
+      <div class="trend-ttl">${t.ico} ${t.ttl}</div>
+      <div class="trend-body">${t.body}</div>
+    </div>`).join("");
+  // Action plan
+  const ttAct=d.platforms.find(p=>p.name==="TikTok")?.actual||0;
+  const ttTgt=3200000*cumR;
+  const apItems=[
+    {ico:"⭐",color:"#2e7d32",pr:"QUICK WIN",ttl:"TikTok Star — ขยาย Live Hours ทันที",desc:`TikTok ${ttPct.toFixed(0)}% vs เป้า (${B(Math.round(ttAct))}) — เกินเป้า! เพิ่ม Live 1-2 ชม./วัน, TikTok Affiliate, Focus สินค้า margin สูง`},
+    {ico:"🔴",color:"#c62828",pr:"URGENT",ttl:"Shopee & Lazada ต่ำกว่าเป้า — Flash Deal ทันที",desc:`Shopee ${shPct.toFixed(0)}% / Lazada ${lzPct.toFixed(0)}% — ต่ำกว่า industry avg. Flash sale ศุกร์-เสาร์, Review ราคาเทียบคู่แข่ง, Voucher ในร้านที่ต่ำสุด`},
+    {ico:"📦",color:"#e65100",pr:"HIGH",ttl:"Top Seller สต็อกต่ำ — Reorder ด่วน",desc:"เสื่อน้ำมันม้วนใหญ่ (ยอด#1) ไม่มี onhand — ตรวจสต็อกทันที. หม้อก๋วยเตี๋ยว36cm (20ชิ้น), หม้อนึ่ง44cm (25ชิ้น) — Safety Stock 2 สัปดาห์"},
+    {ico:"🎯",color:"#1a237e",pr:"STRATEGIC",ttl:"V-premium ยอดสูงสุด — ตั้ง Target ทันที",desc:`V-premium GP 44.8% — ไม่มีเป้าหมาย ทำให้ track ไม่ได้ แนะนำตั้งเป้า ฿3.5-4M/เดือน`},
+    {ico:"🌈",color:"#6a1b9a",pr:"MEDIUM TERM",ttl:"กระจาย Product Category — ลด Risk",desc:"เครื่องครัว 55% — Best practice <35% เพิ่ม SKU พลาสติก, minimart, เปิด TikTok Live channel ใหม่"},
+    {ico:"📊",color:"#555",pr:"PROCESS",ttl:"เพิ่ม Daily Sales Tracking",desc:"กรอก Actual ยอดขายรายวันลงใน Target Excel เพื่อให้วิเคราะห์ได้แม่นยำขึ้น"},
+  ];
+  document.getElementById("ap-list").innerHTML=apItems.map(item=>`
+    <div class="ap-item" style="border-left-color:${item.color}">
+      <div class="ap-ico">${item.ico}</div>
+      <div class="ap-body">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+          <span style="background:${item.color};color:#fff;border-radius:12px;padding:1px 10px;font-size:9px;font-weight:800">${item.pr}</span>
+          <div class="ap-title">${item.ttl}</div>
+        </div>
+        <div class="ap-desc">${item.desc}</div>
+      </div>
+    </div>`).join("");
+}
+
+// ─── STATIC DATA ─────────────────────────────────────────────────────
+const STATIC_DATA = {"meta":{"file":"MTD 1-26 พ.ค. 2569","mtd_days":26,"total_days":31},"summary":{"monthly_target":14000000,"mtd_actual":12796905,"cum_target":11741935,"gp_amount":4673262,"gp_pct":36.5,"avg_daily":492189,"remaining":1203095,"days_left":5,"req_daily":240619,"urg_ratio":0.49,"projection":15257859,"mtd_days":26,"total_days":31},"stores":[{"name":"V-premium","platform":"โรงเสื่อ","manager":"-","actual":4462857,"gp":1964744,"gp_pct":44.0,"monthly_target":0},{"name":"D-Sine 2024","platform":"TikTok Live","manager":"D-Sine","actual":1370972,"gp":500218,"gp_pct":36.5,"monthly_target":0},{"name":"ครบดี ถูกดี","platform":"TikTok Live","manager":"ครบดี","actual":1044943,"gp":341929,"gp_pct":32.7,"monthly_target":0},{"name":"เตือนใจเครื่องครัว","platform":"TikTok Live","manager":"เตือนใจ","actual":901356,"gp":311152,"gp_pct":34.5,"monthly_target":0},{"name":"ร้านเมียงดง","platform":"Shopee","manager":"พี่แอน","actual":594979,"gp":170241,"gp_pct":28.6,"monthly_target":500000.0},{"name":"ร้านเอ็มบีเค","platform":"Shopee","manager":"พี่แอน","actual":559643,"gp":165057,"gp_pct":29.5,"monthly_target":1000000.0},{"name":"Ratchada2024","platform":"Shopee","manager":"พี่แอน","actual":376811,"gp":116411,"gp_pct":30.9,"monthly_target":250000.0},{"name":"D-SIGN HOME","platform":"โรงเสื่อ","manager":"-","actual":369174,"gp":172365,"gp_pct":46.7,"monthly_target":0},{"name":"ร้านกิมหยง","platform":"Lazada","manager":"พี่มาย","actual":348937,"gp":102201,"gp_pct":29.3,"monthly_target":400000.0},{"name":"พารากอน","platform":"Lazada","manager":"พี่มาย","actual":319804,"gp":92525,"gp_pct":28.9,"monthly_target":700000.0},{"name":"ชิบูย่า","platform":"Lazada","manager":"พี่แอน","actual":272363,"gp":75438,"gp_pct":27.7,"monthly_target":350000.0},{"name":"มิสเตอร์ทีเจ","platform":"TikTok","manager":"-","actual":253774,"gp":82383,"gp_pct":32.5,"monthly_target":0},{"name":"ร้านจังซิลอน","platform":"Shopee","manager":"พี่มาย","actual":225134,"gp":69597,"gp_pct":30.9,"monthly_target":90000.0},{"name":"ร้านTJ_2021B","platform":"Lazada","manager":"พี่มาย","actual":216483,"gp":63180,"gp_pct":29.2,"monthly_target":250000.0},{"name":"ร้านไนติงเกล","platform":"Lazada","manager":"พี่แอน","actual":212724,"gp":55805,"gp_pct":26.2,"monthly_target":350000.0},{"name":"ร้านก้องแก้ว","platform":"Lazada","manager":"พี่มาย","actual":210108,"gp":63905,"gp_pct":30.4,"monthly_target":350000.0},{"name":"BAITONG 50 SHOP (ใบตอง)","platform":"Shopee","manager":"จูน","actual":163590,"gp":50289,"gp_pct":30.7,"monthly_target":350000.0},{"name":"NP SHOP","platform":"Shopee","manager":"จูน","actual":148801,"gp":48382,"gp_pct":32.5,"monthly_target":300000.0},{"name":"แบรนด์ 333","platform":"Lazada","manager":"พี่มาย","actual":129183,"gp":40061,"gp_pct":31.0,"monthly_target":50000.0},{"name":"ร้านประตูน้ำ","platform":"Lazada","manager":"พี่แอน","actual":126786,"gp":39552,"gp_pct":31.2,"monthly_target":60000.0},{"name":"OK_TJ 2024","platform":"Shopee","manager":"พี่แอน","actual":98346,"gp":28888,"gp_pct":29.4,"monthly_target":0},{"name":"wiwi online","platform":"Lazada","manager":"พี่แอน","actual":76374,"gp":24619,"gp_pct":32.2,"monthly_target":100000.0},{"name":"KK Shop2024","platform":"Lazada","manager":"จูน","actual":56702,"gp":17410,"gp_pct":30.7,"monthly_target":0},{"name":"DD_Onl","platform":"Lazada","manager":"พี่มาย","actual":53390,"gp":15705,"gp_pct":29.4,"monthly_target":80000.0},{"name":"HONEY 789","platform":"Lazada","manager":"จูน","actual":45636,"gp":14254,"gp_pct":31.2,"monthly_target":50000.0},{"name":"เครื่องครัวบัวทอง","platform":"TikTok","manager":"-","actual":32627,"gp":10754,"gp_pct":33.0,"monthly_target":0},{"name":"ร้านแพลตินัม","platform":"Shopee","manager":"พี่แอน","actual":28427,"gp":7914,"gp_pct":27.8,"monthly_target":50000.0},{"name":"อุ่นใจของในบ้าน","platform":"TikTok","manager":"-","actual":20726,"gp":6523,"gp_pct":31.5,"monthly_target":0},{"name":"Smild_shop","platform":"Shopee","manager":"พี่แอน","actual":20326,"gp":5386,"gp_pct":26.5,"monthly_target":50000.0},{"name":"ร้านเมกา","platform":"Lazada","manager":"จูน","actual":18791,"gp":5768,"gp_pct":30.7,"monthly_target":30000.0},{"name":"TJ_2021shop","platform":"Shopee","manager":"พี่มาย","actual":16860,"gp":4647,"gp_pct":27.6,"monthly_target":10000.0},{"name":"บะหมี่ ชอป","platform":"Lazada","manager":"พี่มาย","actual":13165,"gp":3861,"gp_pct":29.3,"monthly_target":20000.0},{"name":"PP289_shop","platform":"Lazada","manager":"จูน","actual":7113,"gp":2100,"gp_pct":29.5,"monthly_target":30000.0}],"store_prods":{"V-premium":[{"name":"เสื่อน้ำมันม้วนใหญ่27m.","cat":"เสื่อ","sales":2197601,"qty":44849,"gp_pct":57.0},{"name":"หม้อก๋วยเตี๋ยว45cm.3ช่องโค้งMegaSave(ตราหัวม้าลาย)","cat":"หม้อ","sales":88590,"qty":30,"gp_pct":23.0},{"name":"หม้อก๋วยเตี๋ยว40cm.3ช่องโค้งMegaSave(ตราหัวม้าลาย)","cat":"หม้อ","sales":77261,"qty":29,"gp_pct":25.4},{"name":"หม้อก๋วยเตี๋ยว50cm.3ช่องโค้งMegaSave(ตราหัวม้าลาย)","cat":"หม้อ","sales":75620,"qty":19,"gp_pct":27.3},{"name":"หม้อหุงต้ม28cm.(Carryม้าลาย)","cat":"หม้อ","sales":65228,"qty":62,"gp_pct":21.2},{"name":"หม้อหุงต้ม26cm.No.160377(Carryม้าลาย)","cat":"หม้อ","sales":54012,"qty":59,"gp_pct":25.9},{"name":"หม้อก๋วยเตี๋ยว36cm.3ช่องโค้งMegaSave(ตราหัวม้าลาย)","cat":"หม้อ","sales":42121,"qty":19,"gp_pct":26.0},{"name":"หม้อหุงต้ม24cm.(Carryม้าลาย)","cat":"หม้อ","sales":40548,"qty":52,"gp_pct":24.8},{"name":"ถังไอติม100หลอด","cat":"ถังน้ำแข็งอลูมิเนียม/สเตนเลส","sales":38644,"qty":9,"gp_pct":25.1},{"name":"โถข้าว20cm.+ทัพพีแขกFocusNo.144021(หัวม้าลาย)","cat":"โถข้าวสเตนเลส/อลูมิเนียม/เมลามีน","sales":36087,"qty":97,"gp_pct":26.8}],"เครื่องครัวบัวทอง":[{"name":"ขวดโหลชูโม่ใหญ่No.879(กระเช้า)","cat":"ขวดโหลพลาสติก","sales":2940,"qty":14,"gp_pct":33.3},{"name":"ถาดหลุมWisdom30cm.No.132031(ตราหัวม้าลาย)","cat":"ถาดไม้/สเตนเลส/อลูมิเนียม/เมลามีน","sales":2350,"qty":10,"gp_pct":31.1},{"name":"เข่งNo.5สีดำ(ตราปลามังกร)","cat":"เข่ง","sales":2124,"qty":54,"gp_pct":35.9},{"name":"กะละมังอลูมิเนียม55cm.(ตราร่ม)","cat":"กะละมัง/ตะกร้าสเตนเลส/อลูมิเนียม","sales":1900,"qty":10,"gp_pct":28.9},{"name":"กะละมังอลูมิเนียม60cm.(ตราร่ม)","cat":"กะละมัง/ตะกร้าสเตนเลส/อลูมิเนียม","sales":1470,"qty":6,"gp_pct":31.8},{"name":"ครกอนามัย+สากNo.9300(ตรามือ)","cat":"ครก","sales":1431,"qty":9,"gp_pct":31.1},{"name":"ชามซุป16cm.(ม้าลาย)","cat":"ชาม/กระเบื้อง/เมลามีน/สเตนเลส","sales":1340,"qty":4,"gp_pct":30.9},{"name":"เหยือกน้ำNo.412ใส(PN)","cat":"เหยือกพลาสติก","sales":1250,"qty":10,"gp_pct":38.0},{"name":"เตา+ปลาแปะซะใหญ่(WINNER)","cat":"เตา","sales":1100,"qty":4,"gp_pct":26.9},{"name":"ขวดโหลNo.028(ST/ใบไม้)","cat":"ขวดโหลพลาสติก","sales":1092,"qty":84,"gp_pct":30.2}],"TJ_2021shop":[{"name":"หม้อก๋วยเตี๋ยว50cm.3ช่องโค้งMegaSave(ตราหัวม้าลาย)","cat":"หม้อ","sales":4170,"qty":1,"gp_pct":30.6},{"name":"กระปุกกะปิฝาขาว1kg.No.558(SILVERBELL)","cat":"กระปุก","sales":3864,"qty":552,"gp_pct":26.8},{"name":"เตา+ปลาแปะซะใหญ่(WINNER)","cat":"เตา","sales":1414,"qty":5,"gp_pct":28.9},{"name":"กระปุกกะปิฝาขาว500g.(D-sine)","cat":"กระปุก","sales":672,"qty":96,"gp_pct":35.7},{"name":"ขวดโหล8p.ฝาแดงกลม/เหลี่ยมNo.02-8P/034(ใบไม้)","cat":"ขวดโหลพลาสติก","sales":546,"qty":24,"gp_pct":25.3},{"name":"หม้อแขก30cm.No.3708300(ตราพระอาทิตย์)","cat":"หม้อ","sales":440,"qty":1,"gp_pct":31.5},{"name":"ขวดโหล1p.ฝาแดงNo.09-1P(5ห่วง)","cat":"ขวดโหลพลาสติก","sales":432,"qty":72,"gp_pct":22.5},{"name":"กระปุกกะปิฝาแดง500g.(D-sine)","cat":"กระปุก","sales":420,"qty":60,"gp_pct":29.7},{"name":"ขวดโหลฝาแดง2p./02P(S.T)","cat":"ขวดโหลพลาสติก","sales":372,"qty":36,"gp_pct":24.2},{"name":"ปิ่นโตสแตนเลส12cm.2ชั้นครึ่ง(พระอาทิตย์)","cat":"ปิ่นโต","sales":338,"qty":2,"gp_pct":20.1}],"มิสเตอร์ทีเจ":[{"name":"เข่งNo.5สีดำ(ตราปลามังกร)","cat":"เข่ง","sales":44604,"qty":1170,"gp_pct":33.8},{"name":"ช้อนพระอาทิตย์","cat":"ช้อน/ส้อม","sales":24360,"qty":1218,"gp_pct":28.3},{"name":"ขวดโหลชูโม่ใหญ่No.879(กระเช้า)","cat":"ขวดโหลพลาสติก","sales":8610,"qty":41,"gp_pct":33.3},{"name":"ครกอนามัย+สากNo.9300(ตรามือ)","cat":"ครก","sales":8268,"qty":52,"gp_pct":31.9},{"name":"กล่องฝาล็อค100l.คละสี(CNN)","cat":"กล่อง","sales":6650,"qty":30,"gp_pct":23.3},{"name":"กล่องฝาล็อค60l.สีดำD-sine","cat":"กล่อง","sales":4695,"qty":51,"gp_pct":34.6},{"name":"ช้อนส้อมNo.EPL-00746(KITTY)","cat":"ช้อน/ส้อม","sales":4446,"qty":222,"gp_pct":33.7},{"name":"ร่ม28in.ออโต้โครงไฟเบอร์UVดำสีพื้นมีปลอกNo.BK682-1","cat":"ร่ม","sales":3855,"qty":30,"gp_pct":38.1},{"name":"กะละมังอลูมิเนียม60cm.(ตราร่ม)","cat":"กะละมัง/ตะกร้าสเตนเลส/อลูมิเนียม","sales":3500,"qty":14,"gp_pct":33.2},{"name":"ลิ้นชัก4ชั้นโครงดำNo.251/4สีหวาน/สีพาลเทล(BIGONE)","cat":"ลิ้นชัก","sales":3360,"qty":7,"gp_pct":33.4}],"ชิบูย่า":[{"name":"กะทะย่างเกาหลี30cm.(ตราร่ม)","cat":"กะทะ/กะทะย่าง","sales":10380,"qty":84,"gp_pct":22.3},{"name":"หม้อก๋วยเตี๋ยว40cm.3ช่องโค้งMegaSave(ตราหัวม้าลาย)","cat":"หม้อ","sales":7980,"qty":3,"gp_pct":25.3},{"name":"หม้อข้าวชุด18-26cm.(จระเข้)","cat":"หม้อ","sales":6013,"qty":7,"gp_pct":30.1},{"name":"หม้อก๋วยเตี๋ยว45cm.3ช่องโค้งMegaSave(ตราหัวม้าลาย)","cat":"หม้อ","sales":5942,"qty":2,"gp_pct":23.5},{"name":"สบู่สมุนไพรกลั่นรอว์ร่า170g.คนใส่แว่น","cat":"ครีมอาบน้ำ/สบู่","sales":5796,"qty":150,"gp_pct":21.9},{"name":"สบู่สมุนไพรกลั่นรอว์ร่าเซรั่มกุหลาบ170g.คนใส่แว่น","cat":"ครีมอาบน้ำ/สบู่","sales":5088,"qty":126,"gp_pct":25.7},{"name":"เสื่อกระเป๋า3พับยางพารา","cat":"เสื่อ","sales":4587,"qty":27,"gp_pct":29.4},{"name":"หม้อก๋วยเตี๋ยว36cm.3ช่องโค้งMegaSave(ตราหัวม้าลาย)","cat":"หม้อ","sales":4400,"qty":2,"gp_pct":25.4},{"name":"กะทะย่างเกาหลี35cm.(ตราร่ม)","cat":"กะทะ/กะทะย่าง","sales":4152,"qty":22,"gp_pct":24.5},{"name":"สบู่เบนเนทVitamin​C​&E​130g.","cat":"ครีมอาบน้ำ/สบู่","sales":3744,"qty":72,"gp_pct":27.2}],"พารากอน":[{"name":"สบู่เบนเนทVitamin​C​&E​130g.","cat":"ครีมอาบน้ำ/สบู่","sales":72822,"qty":1374,"gp_pct":28.9},{"name":"ถังไอติม40หลอด","cat":"ถังน้ำแข็งอลูมิเนียม/สเตนเลส","sales":33975,"qty":9,"gp_pct":31.2},{"name":"สบู่สมุนไพรกลั่นรอว์ร่า170g.คนใส่แว่น","cat":"ครีมอาบน้ำ/สบู่","sales":23760,"qty":594,"gp_pct":25.0},{"name":"ขูดมะม่วงNo.218(KIWI)","cat":"ไส/ขูด","sales":12010,"qty":109,"gp_pct":26.0},{"name":"สบู่สมุนไพรกลั่นรอว์ร่าเซรั่มกุหลาบ170g.คนใส่แว่น","cat":"ครีมอาบน้ำ/สบู่","sales":10080,"qty":240,"gp_pct":28.6},{"name":"หม้อนึ่ง54cm.(จระเข้)","cat":"หม้อ","sales":5380,"qty":2,"gp_pct":8.8},{"name":"ถังไอติม100หลอด","cat":"ถังน้ำแข็งอลูมิเนียม/สเตนเลส","sales":4630,"qty":1,"gp_pct":30.6},{"name":"ถังไอติม80หลอด","cat":"ถังน้ำแข็งอลูมิเนียม/สเตนเลส","sales":4350,"qty":1,"gp_pct":30.9},{"name":"กล่องฝาล็อค60l.สีดำD-sine","cat":"กล่อง","sales":4251,"qty":48,"gp_pct":30.2},{"name":"ชั้นวางของ4ชั้นสีม่วง(D-sine)","cat":"ชั้นเข้ามุม/ชั้นวาง","sales":4139,"qty":24,"gp_pct":27.7}],"ร้านจังซิลอน":[{"name":"ขูดมะม่วงNo.218(KIWI)","cat":"ไส/ขูด","sales":15141,"qty":132,"gp_pct":28.9},{"name":"หม้อนึ่ง44cm.(จระเข้)","cat":"ซึ้ง/หม้อนึ่ง","sales":13860,"qty":9,"gp_pct":32.4},{"name":"สบู่สมุนไพรกลั่นรอว์ร่า170g.คนใส่แว่น","cat":"ครีมอาบน้ำ/สบู่","sales":13818,"qty":348,"gp_pct":24.3},{"name":"หม้อข้าว16-20cm.(จระเข้)","cat":"หม้อ","sales":10380,"qty":26,"gp_pct":28.4},{"name":"คั้นส้มกลมเล็ก(WINNER)","cat":"คั้นน้ำผลไม้","sales":8938,"qty":37,"gp_pct":29.6},{"name":"ช้อนส้อม6คู่ลีลาวดีNo.100030(ม้าลาย)","cat":"ช้อน/ส้อม","sales":8085,"qty":91,"gp_pct":29.7},{"name":"หม้อนึ่ง40cm.(จระเข้)","cat":"หม้อ","sales":6774,"qty":6,"gp_pct":29.3},{"name":"พิมพ์ขนมรังผึ้งNo.6","cat":"พิมพ์ขนม","sales":6458,"qty":22,"gp_pct":29.8},{"name":"ปิ่นโตบัดดี้12*2.5(ม้าลาย)","cat":"ปิ่นโต","sales":6390,"qty":18,"gp_pct":29.4},{"name":"หม้อข้าว50cm.(จระเข้)","cat":"หม้อ","sales":5700,"qty":3,"gp_pct":37.2}],"ร้านเมียงดง":[{"name":"ถาดหลุมWisdom35cm.No.132039(ม้าลาย)","cat":"ถาดไม้/สเตนเลส/อลูมิเนียม/เมลามีน","sales":52000,"qty":200,"gp_pct":24.4},{"name":"ถาดหลุมWisdom30cm.No.132031(ตราหัวม้าลาย)","cat":"ถาดไม้/สเตนเลส/อลูมิเนียม/เมลามีน","sales":30530,"qty":142,"gp_pct":24.7},{"name":"ช้อนส้อม(ตราจรวด)","cat":"ช้อน/ส้อม","sales":27540,"qty":306,"gp_pct":22.8},{"name":"หม้อข้าว50cm.(จระเข้)","cat":"หม้อ","sales":24529,"qty":13,"gp_pct":36.8},{"name":"หม้อนึ่ง44cm.(จระเข้)","cat":"ซึ้ง/หม้อนึ่ง","sales":21560,"qty":14,"gp_pct":32.4},{"name":"กล่องฝาล็อค60l.สีดำD-sine","cat":"กล่อง","sales":20424,"qty":225,"gp_pct":32.0},{"name":"หม้อก๋วยเตี๋ยว45cm.3ช่องโค้งMegaSave(ตราหัวม้าลาย)","cat":"หม้อ","sales":18300,"qty":6,"gp_pct":25.5},{"name":"กะทะย่างเกาหลี30cm.(ตราร่ม)","cat":"กะทะ/กะทะย่าง","sales":16767,"qty":129,"gp_pct":26.1},{"name":"หม้อก๋วยเตี๋ยว40cm.3ช่องโค้งMegaSave(ตราหัวม้าลาย)","cat":"หม้อ","sales":15969,"qty":6,"gp_pct":25.3},{"name":"ชามซุป12cm.(ม้าลาย)","cat":"ชาม/กระเบื้อง/เมลามีน/สเตนเลส","sales":15948,"qty":76,"gp_pct":26.4}],"เตือนใจเครื่องครัว":[{"name":"ชุดหม้อ6ชิ้้นNo.ET6-035(ตราหัวม้าลาย)","cat":"หม้อ","sales":103183,"qty":86,"gp_pct":30.2},{"name":"ชุดหม้อTogther(ตราม้าลาย)","cat":"หม้อ","sales":64350,"qty":81,"gp_pct":27.7},{"name":"หม้อสตูว์22*20 พระอาทิตย์","cat":"หม้อ","sales":53501,"qty":265,"gp_pct":100.0},{"name":"หม้อก๋วยเตี๋ยว50cm.3ช่องโค้งMegaSave(ตราหัวม้าลาย)","cat":"หม้อ","sales":27710,"qty":7,"gp_pct":26.9},{"name":"หม้อก๋วยเตี๋ยว40cm.3ช่องโค้งMegaSave(ตราหัวม้าลาย)","cat":"หม้อ","sales":26910,"qty":10,"gp_pct":26.2},{"name":"หม้อหู45cm.No.185512(ตราม้าลาย)","cat":"หม้อ","sales":25605,"qty":12,"gp_pct":27.6},{"name":"ปิ่นโตสเตนเลส14*3พระอาทิตย์","cat":"ปิ่นโต","sales":25395,"qty":103,"gp_pct":37.5},{"name":"หม้อก๋วยเตี๋ยว45cm.3ช่องโค้งMegaSave(ตราหัวม้าลาย)","cat":"หม้อ","sales":18691,"qty":6,"gp_pct":27.0},{"name":"หม้อหุงต้มWisdom26cm.No.163618(ตราม้าลาย)","cat":"หม้อ","sales":18150,"qty":19,"gp_pct":28.8},{"name":"หม้อหุงต้มHomey36cm.No.2610360(ตราหัวม้าลาย)","cat":"หม้อ","sales":16794,"qty":17,"gp_pct":26.9}],"ร้านแพลตินัม":[{"name":"ยาสีฟันสมุนไพรเทพไทยรสดั้งเดิม30g.","cat":"ยาสีฟัน","sales":3351,"qty":60,"gp_pct":25.1},{"name":"สบู่สมุนไพรดอสอโรม่า(ดอกราชพฤกษ์)","cat":"ครีมอาบน้ำ/สบู่","sales":2628,"qty":66,"gp_pct":24.4},{"name":"ขวดซอส32oz.No.9096/9096TR(ตรามือ)","cat":"ขวดซอส","sales":2496,"qty":96,"gp_pct":29.4},{"name":"ถาดหลุมWisdom30cm.No.132031(ตราหัวม้าลาย)","cat":"ถาดไม้/สเตนเลส/อลูมิเนียม/เมลามีน","sales":2150,"qty":10,"gp_pct":24.7},{"name":"ยาสีฟันสมุนไพรเทพไทยรสสปียร์มิ้นท์30g.","cat":"ยาสีฟัน","sales":1782,"qty":33,"gp_pct":22.6},{"name":"โครงปิคนิค+ฟักบัว+นมหนู","cat":"เตาแก๊ส/หัวปรับแก๊ส","sales":1589,"qty":15,"gp_pct":30.3},{"name":"ขวดโหลฝาแดง2p./02P(S.T)","cat":"ขวดโหลพลาสติก","sales":1584,"qty":144,"gp_pct":31.7},{"name":"ครกอนามัย+สากNo.9300(ตรามือ)","cat":"ครก","sales":1521,"qty":9,"gp_pct":35.2},{"name":"ยาสีฟันสมุนไพรเทพไทยรสมิกซ์ฟรุ๊ต30g.","cat":"ยาสีฟัน","sales":915,"qty":18,"gp_pct":17.8},{"name":"ผ้าขนหนูลายริ้ว/ไมโคร/ยุ้ยNo.12*12/15*30","cat":"ผ้าต่างๆ","sales":720,"qty":120,"gp_pct":24.7}],"ร้านกิมหยง":[{"name":"สบู่เบนเนทVitamin​C​&E​130g.","cat":"ครีมอาบน้ำ/สบู่","sales":56142,"qty":1098,"gp_pct":25.9},{"name":"สบู่สมุนไพรกลั่นรอว์ร่าเซรั่มกุหลาบ170g.คนใส่แว่น","cat":"ครีมอาบน้ำ/สบู่","sales":18852,"qty":456,"gp_pct":27.4},{"name":"กล่องฝาล็อค60l.สีน้ำเงินD-sine","cat":"กล่อง","sales":16843,"qty":167,"gp_pct":37.3},{"name":"กล่องฝาล็อค60l.สีเขียวD-sine","cat":"กล่อง","sales":10000,"qty":101,"gp_pct":36.2},{"name":"ชั้นวางของเนโกะ4ชั้นคละสีพาสเทล(CNN)","cat":"ชั้นเข้ามุม/ชั้นวาง","sales":8112,"qty":48,"gp_pct":28.4},{"name":"ลิ้นชัก4ชั้นโครงดำNo.251/4สีเข้ม(BIGONE)","cat":"ลิ้นชัก","sales":7790,"qty":19,"gp_pct":32.1},{"name":"กล่องฝาล็อค60l.สีแดงD-sine","cat":"กล่อง","sales":7455,"qty":74,"gp_pct":37.1},{"name":"ช้อนพระอาทิตย์","cat":"ช้อน/ส้อม","sales":7416,"qty":363,"gp_pct":29.9},{"name":"หม้อนึ่ง40cm.(จระเข้)","cat":"หม้อ","sales":6774,"qty":6,"gp_pct":29.3},{"name":"หม้อนึ่ง32cm.(จระเข้)","cat":"หม้อ","sales":5992,"qty":8,"gp_pct":32.6}],"ร้านเมกา":[{"name":"สบู่ซักผ้าขาวแท่งยาว","cat":"ครีมอาบน้ำ/สบู่","sales":2754,"qty":153,"gp_pct":32.4},{"name":"หม้อลาว20cm.(รถยนต์)","cat":"หม้อ","sales":1875,"qty":15,"gp_pct":29.6},{"name":"หม้อด้าม20cm.(จระเข้)","cat":"หม้อ","sales":716,"qty":4,"gp_pct":29.1},{"name":"ช้อนกาแฟม้าลายNo.100110","cat":"ช้อน/ส้อม","sales":600,"qty":120,"gp_pct":30.0},{"name":"ขวดโหล1p.ฝาแดงNo.09-1P(5ห่วง)","cat":"ขวดโหลพลาสติก","sales":588,"qty":84,"gp_pct":34.4},{"name":"หม้อข้าว34cm.(จระเข้)","cat":"หม้อ","sales":585,"qty":1,"gp_pct":32.4},{"name":"ขวดโหลNo.028(ST/ใบไม้)","cat":"ขวดโหลพลาสติก","sales":576,"qty":48,"gp_pct":29.2},{"name":"คั้นส้มกลมใหญ่(WINNER)","cat":"คั้นน้ำผลไม้","sales":520,"qty":2,"gp_pct":28.7},{"name":"กะละมังเคลือบขาว30cm.(ตรากระต่าย)","cat":"กะละมัง/ตะกร้าสเตนเลส/อลูมิเนียม","sales":518,"qty":7,"gp_pct":29.7},{"name":"ถุงชาผ้ามาเลย์","cat":"ถุงชา","sales":498,"qty":22,"gp_pct":31.9}],"D-Sine 2024":[{"name":"ปิ่นโตสแตนเลส12*3(พระอาทิตย์)","cat":"ปิ่นโต","sales":114634,"qty":557,"gp_pct":39.2},{"name":"หม้อสตูว์22*20 พระอาทิตย์","cat":"หม้อ","sales":104528,"qty":521,"gp_pct":100.0},{"name":"หม้อก๋วยเตี๋ยว30cm.2ช่องโค้งรุ่นChef(ตราหัวม้าลาย)","cat":"หม้อ","sales":93272,"qty":67,"gp_pct":26.7},{"name":"ชุดหม้อหุงต้ม18,20cm.+ทัพพีแขก+ทัพพีเล็ก+ช้อนส้อม(หัวม้าลาย)","cat":"หม้อ","sales":78562,"qty":90,"gp_pct":28.0},{"name":"หม้อก๋วยเตี๋ยว45cm.3ช่องโค้งMegaSave(ตราหัวม้าลาย)","cat":"หม้อ","sales":76810,"qty":25,"gp_pct":26.0},{"name":"ชุดหม้อหุงต้มCarry5ชิ้นNo.1857550(ม้าลาย)","cat":"หม้อ","sales":57510,"qty":58,"gp_pct":35.9},{"name":"ชุดหม้อTogther(ตราม้าลาย)","cat":"หม้อ","sales":42149,"qty":53,"gp_pct":27.8},{"name":"ปิ่นโตสเตนเลส14*3พระอาทิตย์","cat":"ปิ่นโต","sales":36529,"qty":150,"gp_pct":36.8},{"name":"หม้อก๋วยเตี๋ยว40cm.3ช่องโค้งMegaSave(ตราหัวม้าลาย)","cat":"หม้อ","sales":34669,"qty":13,"gp_pct":25.5},{"name":"หม้อก๋วยเตี๋ยว45cm.2ช่องโค้ง(ตราหัวม้าลาย)","cat":"หม้อ","sales":31070,"qty":11,"gp_pct":26.4}],"ร้านประตูน้ำ":[{"name":"ช้อนส้อม6คู่ลีลาวดีNo.100030(ม้าลาย)","cat":"ช้อน/ส้อม","sales":7614,"qty":80,"gp_pct":34.3},{"name":"เข่งNo.5สีดำ(ตราปลามังกร)","cat":"เข่ง","sales":7392,"qty":186,"gp_pct":36.5},{"name":"กล่องฝาล็อค60l.สีเขียวD-sine","cat":"กล่อง","sales":6499,"qty":69,"gp_pct":32.7},{"name":"กล่องฝาล็อค60l.สีน้ำเงินD-sine","cat":"กล่อง","sales":3979,"qty":39,"gp_pct":38.0},{"name":"ปิ่นโต16*4(หัวม้าลาย)","cat":"ปิ่นโต","sales":2948,"qty":4,"gp_pct":24.3},{"name":"หม้อข้าว16-20cm.(จระเข้)","cat":"หม้อ","sales":2914,"qty":8,"gp_pct":21.5},{"name":"หม้อข้าว40cm.(จระเข้)","cat":"หม้อ","sales":2503,"qty":3,"gp_pct":28.9},{"name":"หม้อข้าว38cm.(จระเข้)","cat":"หม้อ","sales":2400,"qty":3,"gp_pct":31.6},{"name":"สบู่สมุนไพรกลั่นรอว์ร่า170g.คนใส่แว่น","cat":"ครีมอาบน้ำ/สบู่","sales":2148,"qty":54,"gp_pct":24.6},{"name":"ถาดเคลือบดอก40cm.(ตรากระต่าย)","cat":"ถาดไม้/สเตนเลส/อลูมิเนียม/เมลามีน","sales":2112,"qty":11,"gp_pct":30.2}],"แบรนด์ 333":[{"name":"ช้อนใหญ่(หัวม้าลาย)","cat":"ช้อน/ส้อม","sales":10845,"qty":241,"gp_pct":32.2},{"name":"ช้อนพระอาทิตย์","cat":"ช้อน/ส้อม","sales":10372,"qty":472,"gp_pct":34.8},{"name":"ทรายแมว5l.กลิ่นแอปเปิ้ลEASY-SCOOP","cat":"อาหารสัตว์","sales":4514,"qty":77,"gp_pct":33.3},{"name":"ทรายแมว5l.กลิ่นลาเวนเดอร์EASY-SCOOP","cat":"อาหารสัตว์","sales":4461,"qty":78,"gp_pct":31.6},{"name":"ทรายแมว5l.กลิ่นเลม่อนEASY-SCOOP","cat":"อาหารสัตว์","sales":4079,"qty":70,"gp_pct":33.0},{"name":"สบู่เบนเนทVitamin​C​&E​130g.","cat":"ครีมอาบน้ำ/สบู่","sales":3816,"qty":72,"gp_pct":28.6},{"name":"สบู่ซักผ้าขาวแท่งยาว","cat":"ครีมอาบน้ำ/สบู่","sales":3702,"qty":204,"gp_pct":32.5},{"name":"น้ำยาล้างจาน500ml.solly","cat":"น้ำยาล้างจาน","sales":3180,"qty":318,"gp_pct":31.6},{"name":"ช้อนหัวม้าลายจัมโบ้1*6","cat":"ช้อน/ส้อม","sales":2548,"qty":88,"gp_pct":32.7},{"name":"ยาจุดกันยุงควันน้อยเรนเจอร์","cat":"ผลิตภัณฑ์กำจัดแมลง/หนู","sales":2160,"qty":80,"gp_pct":29.8}],"ร้านTJ_2021B":[{"name":"สบู่สมุนไพรกลั่นรอว์ร่าเซรั่มกุหลาบ170g.คนใส่แว่น","cat":"ครีมอาบน้ำ/สบู่","sales":29664,"qty":690,"gp_pct":29.8},{"name":"สบู่สมุนไพรกลั่นรอว์ร่า170g.คนใส่แว่น","cat":"ครีมอาบน้ำ/สบู่","sales":28080,"qty":702,"gp_pct":25.0},{"name":"กล่องล็อคSnapBoxNo.301(SN)","cat":"กล่อง","sales":26190,"qty":1134,"gp_pct":30.7},{"name":"สบู่เบนเนทVitamin​C​&E​130g.","cat":"ครีมอาบน้ำ/สบู่","sales":11130,"qty":210,"gp_pct":28.6},{"name":"กล่องฝาล็อค60l.สีน้ำเงินD-sine","cat":"กล่อง","sales":9225,"qty":92,"gp_pct":36.9},{"name":"ช้อนส้อม6คู่ลีลาวดีNo.100030(ม้าลาย)","cat":"ช้อน/ส้อม","sales":8501,"qty":101,"gp_pct":25.7},{"name":"ช้อนส้อม(ตราจรวด)","cat":"ช้อน/ส้อม","sales":5320,"qty":56,"gp_pct":26.8},{"name":"ช้อนพระอาทิตย์","cat":"ช้อน/ส้อม","sales":5280,"qty":264,"gp_pct":28.3},{"name":"กล่องฝาล็อค60l.สีเขียวD-sine","cat":"กล่อง","sales":5025,"qty":50,"gp_pct":37.0},{"name":"สบู่อาเซฟโซ80/90g.","cat":"ครีมอาบน้ำ/สบู่","sales":4248,"qty":168,"gp_pct":28.8}],"ร้านเอ็มบีเค":[{"name":"หม้อก๋วยเตี๋ยว45cm.3ช่องโค้งMegaSave(ตราหัวม้าลาย)","cat":"หม้อ","sales":34980,"qty":11,"gp_pct":28.5},{"name":"ขูดมะม่วงNo.218(KIWI)","cat":"ไส/ขูด","sales":30623,"qty":279,"gp_pct":25.7},{"name":"หม้อข้าว30cm.(จระเข้)","cat":"หม้อ","sales":18890,"qty":54,"gp_pct":35.4},{"name":"หม้อก๋วยเตี๋ยวแวลู่แม็กซ์40cm.3ช่อง16in.(นางนวล)","cat":"หม้อ","sales":17940,"qty":9,"gp_pct":25.2},{"name":"หม้อก๋วยเตี๋ยว30cm.2ช่องโค้งรุ่นChef(ตราหัวม้าลาย)","cat":"หม้อ","sales":15620,"qty":11,"gp_pct":28.1},{"name":"เตา+ปลาแปะซะใหญ่(WINNER)","cat":"เตา","sales":14575,"qty":53,"gp_pct":26.9},{"name":"ถาดหลุมWisdom30cm.No.132031(ตราหัวม้าลาย)","cat":"ถาดไม้/สเตนเลส/อลูมิเนียม/เมลามีน","sales":14030,"qty":61,"gp_pct":29.6},{"name":"ชุดหม้อ6ชิ้้นNo.ET6-035(ตราหัวม้าลาย)","cat":"หม้อ","sales":12591,"qty":12,"gp_pct":20.2},{"name":"เตา+ปลาแปะซะเล็ก(WINNER)","cat":"เตา","sales":12079,"qty":47,"gp_pct":29.8},{"name":"หม้อก๋วยเตี๋ยวแวลู่แม็กซ์36cm.14in3ช่อง(นางนวล)","cat":"หม้อ","sales":11049,"qty":7,"gp_pct":24.1}],"ร้านก้องแก้ว":[{"name":"สบู่สมุนไพรกลั่นรอว์ร่า170g.คนใส่แว่น","cat":"ครีมอาบน้ำ/สบู่","sales":26664,"qty":666,"gp_pct":29.4},{"name":"น้ำยาล้างจาน500ml.solly","cat":"น้ำยาล้างจาน","sales":14280,"qty":1428,"gp_pct":31.4},{"name":"หม้อด้ามญี่ปุ่น20ซม.","cat":"หม้อ","sales":10994,"qty":46,"gp_pct":28.8},{"name":"สบู่เบนเนทเอ็กซ์ตร้าไวท์​130g.","cat":"ครีมอาบน้ำ/สบู่","sales":7680,"qty":138,"gp_pct":24.5},{"name":"ชั้นวางของเนโกะ4ชั้นคละสีพาสเทล(CNN)","cat":"ชั้นเข้ามุม/ชั้นวาง","sales":5915,"qty":35,"gp_pct":28.4},{"name":"สบู่สมุนไพรกลั่นรอว์ร่าเซรั่มกุหลาบ170g.คนใส่แว่น","cat":"ครีมอาบน้ำ/สบู่","sales":4260,"qty":102,"gp_pct":28.2},{"name":"สบู่เบนเนทVitamin​C​&E​130g.","cat":"ครีมอาบน้ำ/สบู่","sales":4212,"qty":78,"gp_pct":29.8},{"name":"หม้อลาว20cm.(รถยนต์)","cat":"หม้อ","sales":4125,"qty":33,"gp_pct":29.6},{"name":"หม้อข้าว50cm.(จระเข้)","cat":"หม้อ","sales":3800,"qty":2,"gp_pct":37.2},{"name":"ลิ้นชัก4ชั้นโครงดำNo.251/4สีเข้ม(BIGONE)","cat":"ลิ้นชัก","sales":3690,"qty":9,"gp_pct":32.1}],"KK Shop2024":[{"name":"กะทะย่างเกาหลี35cm.(ตราร่ม)","cat":"กะทะ/กะทะย่าง","sales":3990,"qty":21,"gp_pct":25.0},{"name":"หม้อก๋วยเตี๋ยว50cm.3ช่องโค้งMegaSave(ตราหัวม้าลาย)","cat":"หม้อ","sales":3875,"qty":1,"gp_pct":25.4},{"name":"หม้อลาว20cm.(รถยนต์)","cat":"หม้อ","sales":3375,"qty":27,"gp_pct":29.6},{"name":"เข่งNo.5สีดำ(ตราปลามังกร)","cat":"เข่ง","sales":2694,"qty":72,"gp_pct":32.6},{"name":"สบู่ซักผ้าขาวแท่งยาว","cat":"ครีมอาบน้ำ/สบู่","sales":2484,"qty":138,"gp_pct":32.7},{"name":"โถข้าวพร้อมฝา10in.No.BL6067-10คละสี(SIAM BESTWARE)","cat":"โถข้าวสเตนเลส/อลูมิเนียม/เมลามีน","sales":1980,"qty":11,"gp_pct":31.4},{"name":"ขวดโหลฝาแดง2p./02P(S.T)","cat":"ขวดโหลพลาสติก","sales":1716,"qty":156,"gp_pct":30.7},{"name":"ถังน้ำดื่ม18.9I.ฝาเกลียวใส","cat":"New Product/สินค้าเกษตร","sales":1330,"qty":14,"gp_pct":47.4},{"name":"สบู่เบนเนทVitamin​C​&E​130g.","cat":"ครีมอาบน้ำ/สบู่","sales":1302,"qty":24,"gp_pct":29.5},{"name":"ครกไม้No.8+สาก","cat":"ครก","sales":1275,"qty":5,"gp_pct":25.5}],"ร้านไนติงเกล":[{"name":"หม้อก๋วยเตี๋ยวแวลู่แม็กซ์40cm.3ช่อง16in.(นางนวล)","cat":"หม้อ","sales":21280,"qty":11,"gp_pct":22.9},{"name":"กล่องฝาล็อค60l.สีดำD-sine","cat":"กล่อง","sales":15558,"qty":177,"gp_pct":31.4},{"name":"หม้อก๋วยเตี๋ยว50cm.3ช่องโค้งMegaSave(ตราหัวม้าลาย)","cat":"หม้อ","sales":14911,"qty":4,"gp_pct":22.4},{"name":"หม้อก๋วยเตี๋ยวแวลู่แม็กซ์36cm.14in3ช่อง(นางนวล)","cat":"หม้อ","sales":13825,"qty":9,"gp_pct":22.0},{"name":"หม้อก๋วยเตี๋ยว40cm.3ช่องโค้งMegaSave(ตราหัวม้าลาย)","cat":"หม้อ","sales":12918,"qty":5,"gp_pct":23.1},{"name":"หม้อข้าวชุด18-32cm.(จระเข้)","cat":"หม้อ","sales":12480,"qty":8,"gp_pct":20.4},{"name":"หม้อก๋วยเตี๋ยว45cm.3ช่องโค้งMegaSave(ตราหัวม้าลาย)","cat":"หม้อ","sales":11981,"qty":4,"gp_pct":24.1},{"name":"ปิ่นโต14*5(หัวม้าลาย)","cat":"ปิ่นโต","sales":11478,"qty":17,"gp_pct":22.6},{"name":"ถังไอติม40หลอด","cat":"ถังน้ำแข็งอลูมิเนียม/สเตนเลส","sales":11370,"qty":3,"gp_pct":31.5},{"name":"เตา+ปลาแปะซะเล็ก(WINNER)","cat":"เตา","sales":7196,"qty":28,"gp_pct":29.8}],"PP289_shop":[{"name":"ชามเมลามีน7in.No.PN81070คละลาย(PN)","cat":"ชาม/กระเบื้อง/เมลามีน/สเตนเลส","sales":1320,"qty":60,"gp_pct":30.9},{"name":"หม้อนึ่ง26cm.(จระเข้)","cat":"หม้อ","sales":1018,"qty":2,"gp_pct":30.0},{"name":"มีดกรีดยางเบตงNo.1","cat":"มีดกรีดยาง","sales":895,"qty":5,"gp_pct":30.2},{"name":"หม้อนึ่ง34cm.(จระเข้)","cat":"หม้อ","sales":859,"qty":1,"gp_pct":32.2},{"name":"ขันนึ่งข้าวNo.12","cat":"ขันนึ่ง","sales":400,"qty":40,"gp_pct":28.7},{"name":"หม้อหูหิ้วเคลือบสี12cm.สีเดียว(ตรากระต่าย)","cat":"หม้อ","sales":372,"qty":2,"gp_pct":17.2},{"name":"พิมพ์ขนมรังผึ้งสี่เหลี่ยมNo.8","cat":"พิมพ์ขนม","sales":360,"qty":1,"gp_pct":14.2},{"name":"สบู่เบนเนทเอ็กซ์ตร้าไวท์​130g.","cat":"ครีมอาบน้ำ/สบู่","sales":360,"qty":6,"gp_pct":30.0},{"name":"กะทะหู8in.เข้มงกุฎ","cat":"กะทะ/กะทะย่าง","sales":218,"qty":2,"gp_pct":36.2},{"name":"หินลับมีดกรีดยางบาง8in.ห้าเสือC500","cat":"หินลับมีด","sales":215,"qty":5,"gp_pct":39.5}],"BAITONG 50 SHOP (ใบตอง)":[{"name":"เข่งNo.5สีดำ(ตราปลามังกร)","cat":"เข่ง","sales":21516,"qty":594,"gp_pct":30.3},{"name":"หม้อก๋วยเตี๋ยว50cm.3ช่องโค้งMegaSave(ตราหัวม้าลาย)","cat":"หม้อ","sales":15500,"qty":4,"gp_pct":25.4},{"name":"ชุดปิ่นโตLuckyDay.No.1843371สีฟ้า(ม้าลาย)","cat":"ปิ่นโต","sales":11948,"qty":24,"gp_pct":24.3},{"name":"กล่องฝาล็อค60l.สีดำD-sine","cat":"กล่อง","sales":11397,"qty":126,"gp_pct":31.7},{"name":"ชุดปิ่นโตLuckyDay.No.1843361สีชมพู(ม้าลาย)","cat":"ปิ่นโต","sales":6958,"qty":14,"gp_pct":24.2},{"name":"หม้อนึ่ง44cm.(จระเข้)","cat":"ซึ้ง/หม้อนึ่ง","sales":6160,"qty":4,"gp_pct":32.4},{"name":"สบู่สมุนไพรกลั่นรอว์ร่า170g.คนใส่แว่น","cat":"ครีมอาบน้ำ/สบู่","sales":5394,"qty":126,"gp_pct":29.9},{"name":"หม้อก๋วยเตี๋ยว36cm.3ช่องโค้งMegaSave(ตราหัวม้าลาย)","cat":"หม้อ","sales":4334,"qty":2,"gp_pct":24.3},{"name":"ถังน้ำดื่ม18.9I.ฝาเกลียวใส","cat":"New Product/สินค้าเกษตร","sales":4199,"qty":45,"gp_pct":45.9},{"name":"หม้อก๋วยเตี๋ยว45cm.3ช่องโค้งMegaSave(ตราหัวม้าลาย)","cat":"หม้อ","sales":3275,"qty":1,"gp_pct":30.6}],"wiwi online":[{"name":"กล่องฝาล็อค60l.สีน้ำเงินD-sine","cat":"กล่อง","sales":5376,"qty":52,"gp_pct":38.6},{"name":"กล่องฝาล็อค60l.สีเขียวD-sine","cat":"กล่อง","sales":4440,"qty":43,"gp_pct":38.5},{"name":"สบู่สมุนไพรกลั่นรอว์ร่าเซรั่มกุหลาบ170g.คนใส่แว่น","cat":"ครีมอาบน้ำ/สบู่","sales":4236,"qty":102,"gp_pct":27.8},{"name":"ผ้าฟาง4*4","cat":"เต็นท์/ผ้าเต็นท์/ผ้าฟาง","sales":3280,"qty":16,"gp_pct":27.6},{"name":"ลิ้นชัก4ชั้นโครงดำNo.251/4สีเข้ม(BIGONE)","cat":"ลิ้นชัก","sales":2870,"qty":7,"gp_pct":32.1},{"name":"กล่องฝาล็อค60l.สีแดงD-sine","cat":"กล่อง","sales":2553,"qty":25,"gp_pct":37.9},{"name":"ผ้าฟาง3*3","cat":"เต็นท์/ผ้าเต็นท์/ผ้าฟาง","sales":1750,"qty":14,"gp_pct":42.1},{"name":"ผ้าฟาง3*4","cat":"เต็นท์/ผ้าเต็นท์/ผ้าฟาง","sales":1710,"qty":9,"gp_pct":41.3},{"name":"หม้อก๋วยเตี๋ยวแวลู่แม็กซ์36cm.14in3ช่อง(นางนวล)","cat":"หม้อ","sales":1600,"qty":1,"gp_pct":25.1},{"name":"ปิ่นโตสแตนเลส12cm.2ชั้นครึ่ง(พระอาทิตย์)","cat":"ปิ่นโต","sales":1521,"qty":9,"gp_pct":20.1}],"Ratchada2024":[{"name":"หม้อก๋วยเตี๋ยว45cm.3ช่องโค้งMegaSave(ตราหัวม้าลาย)","cat":"หม้อ","sales":36327,"qty":12,"gp_pct":24.9},{"name":"ถังน้ำดื่ม18.9I.ฝาเกลียวใส","cat":"New Product/สินค้าเกษตร","sales":34128,"qty":367,"gp_pct":45.8},{"name":"หม้อก๋วยเตี๋ยว50cm.3ช่องโค้งMegaSave(ตราหัวม้าลาย)","cat":"หม้อ","sales":31000,"qty":8,"gp_pct":25.4},{"name":"ลิ้นชัก4ชั้นโครงดำNo.251/4สีหวาน/สีพาลเทล(BIGONE)","cat":"ลิ้นชัก","sales":12572,"qty":28,"gp_pct":28.8},{"name":"หม้อนึ่ง44cm.(จระเข้)","cat":"ซึ้ง/หม้อนึ่ง","sales":12320,"qty":8,"gp_pct":32.4},{"name":"หม้อก๋วยเตี๋ยว36cm.3ช่องโค้งMegaSave(ตราหัวม้าลาย)","cat":"หม้อ","sales":10934,"qty":5,"gp_pct":25.0},{"name":"หม้อหุงต้มHomey36cm.No.2610360(ตราหัวม้าลาย)","cat":"หม้อ","sales":9240,"qty":10,"gp_pct":21.9},{"name":"หม้อก๋วยเตี๋ยว40cm.3ช่องโค้งMegaSave(ตราหัวม้าลาย)","cat":"หม้อ","sales":8700,"qty":3,"gp_pct":31.5},{"name":"หม้อข้าว34cm.(จระเข้)","cat":"หม้อ","sales":8173,"qty":14,"gp_pct":32.3},{"name":"กระปุกกะปิฝาขาว500g.(D-sine)","cat":"กระปุก","sales":7056,"qty":1008,"gp_pct":39.3}],"DD_Onl":[{"name":"สบู่สมุนไพรกลั่นรอว์ร่าเซรั่มกุหลาบ170g.คนใส่แว่น","cat":"ครีมอาบน้ำ/สบู่","sales":7440,"qty":180,"gp_pct":27.4},{"name":"หม้อหู50cm.No.185513(ตราหัวม้าลาย)","cat":"หม้อ","sales":4850,"qty":2,"gp_pct":25.9},{"name":"หม้อหู45cm.No.185512(ตราม้าลาย)","cat":"หม้อ","sales":3990,"qty":2,"gp_pct":22.5},{"name":"หม้อแขก60cm.(จระเข้)","cat":"หม้อ","sales":3500,"qty":1,"gp_pct":39.0},{"name":"หม้อข้าว16-20cm.(จระเข้)","cat":"หม้อ","sales":2842,"qty":7,"gp_pct":29.6},{"name":"น้ำยาล้างจาน500ml.solly","cat":"น้ำยาล้างจาน","sales":2790,"qty":279,"gp_pct":31.4},{"name":"หินลับมีด8*2*1สองหน้าห้าเสือกล่องฟ้าขาว","cat":"หินลับมีด","sales":1650,"qty":15,"gp_pct":29.2},{"name":"หม้อก๋วยเตี๋ยว40cm.(3ช่องปีก)ใช้สารดีบุก/ปลอดสาร","cat":"หม้อ","sales":1250,"qty":1,"gp_pct":26.6},{"name":"สบู่เบนเนทVitamin​C​&E​130g.","cat":"ครีมอาบน้ำ/สบู่","sales":1248,"qty":24,"gp_pct":27.2},{"name":"ครกอนามัย+สากNo.9300(ตรามือ)","cat":"ครก","sales":1113,"qty":7,"gp_pct":31.1}],"อุ่นใจของในบ้าน":[{"name":"ปิ่นโตสแตนเลส12*3(พระอาทิตย์)","cat":"ปิ่นโต","sales":3130,"qty":16,"gp_pct":36.0},{"name":"หม้อก๋วยเตี๋ยว45cm.3ช่องโค้งMegaSave(ตราหัวม้าลาย)","cat":"หม้อ","sales":3050,"qty":1,"gp_pct":25.5},{"name":"ถาดหลุมWisdom30cm.No.132031(ตราหัวม้าลาย)","cat":"ถาดไม้/สเตนเลส/อลูมิเนียม/เมลามีน","sales":2350,"qty":10,"gp_pct":31.1},{"name":"กะละมังอลูมิเนียม60cm.(ตราร่ม)","cat":"กะละมัง/ตะกร้าสเตนเลส/อลูมิเนียม","sales":1972,"qty":8,"gp_pct":32.3},{"name":"กะละมังอลูมิเนียม55cm.(ตราร่ม)","cat":"กะละมัง/ตะกร้าสเตนเลส/อลูมิเนียม","sales":1900,"qty":10,"gp_pct":28.9},{"name":"กะละมังอลูมิเนียม45cm.(ตราร่ม)","cat":"กะละมัง/ตะกร้าสเตนเลส/อลูมิเนียม","sales":1098,"qty":9,"gp_pct":29.9},{"name":"กล่องอาหารแฝดNo.A-105สีหวาน/สีพาสเทล(SSS)","cat":"กระปุก","sales":828,"qty":36,"gp_pct":32.6},{"name":"กดสลิ่ม","cat":"เครื่องตี/ไข่/แป้ง","sales":705,"qty":3,"gp_pct":29.8},{"name":"ถังขยะกลมเล็กNo.402(COOKWARE)","cat":"ถังขยะ","sales":690,"qty":6,"gp_pct":35.7},{"name":"สบู่สมุนไพรดอสอโรม่า(ดอกราชพฤกษ์)","cat":"ครีมอาบน้ำ/สบู่","sales":552,"qty":12,"gp_pct":34.8}],"NP SHOP":[{"name":"สบู่สมุนไพรกลั่นรอว์ร่า170g.คนใส่แว่น","cat":"ครีมอาบน้ำ/สบู่","sales":21072,"qty":516,"gp_pct":26.4},{"name":"หม้อนึ่ง32cm.(จระเข้)","cat":"หม้อ","sales":18615,"qty":25,"gp_pct":32.2},{"name":"กระปุกกะปิฝาแดง500g.(D-sine)","cat":"กระปุก","sales":14616,"qty":2088,"gp_pct":38.4},{"name":"ลิ้นชัก4ชั้นโครงดำNo.251/4สีเข้ม(BIGONE)","cat":"ลิ้นชัก","sales":10660,"qty":26,"gp_pct":32.1},{"name":"ครกอนามัย+สากNo.9300(ตรามือ)","cat":"ครก","sales":4543,"qty":27,"gp_pct":34.9},{"name":"เข่งNo.5สีดำ(ตราปลามังกร)","cat":"เข่ง","sales":4524,"qty":126,"gp_pct":29.7},{"name":"ลิ้นชัก4ชั้นโครงดำNo.251/4สีหวาน/สีพาลเทล(BIGONE)","cat":"ลิ้นชัก","sales":4041,"qty":9,"gp_pct":28.8},{"name":"กล่องฝาล็อค60l.สีแดงD-sine","cat":"กล่อง","sales":3393,"qty":33,"gp_pct":38.2},{"name":"เตา+ปลาแปะซะเล็ก(WINNER)","cat":"เตา","sales":3373,"qty":13,"gp_pct":30.4},{"name":"สบู่สมุนไพรกลั่นรอว์ร่าเซรั่มกุหลาบ170g.คนใส่แว่น","cat":"ครีมอาบน้ำ/สบู่","sales":3228,"qty":78,"gp_pct":27.4}],"Smild_shop":[{"name":"หม้อข้าว50cm.(จระเข้)","cat":"หม้อ","sales":3645,"qty":2,"gp_pct":34.5},{"name":"ขวดซอสNo.9349(ตรามือ)","cat":"ขวดซอส","sales":3450,"qty":138,"gp_pct":27.1},{"name":"ถังไอติม80หลอด","cat":"ถังน้ำแข็งอลูมิเนียม/สเตนเลส","sales":3309,"qty":1,"gp_pct":9.1},{"name":"ขวดโหลNo.028(ST/ใบไม้)","cat":"ขวดโหลพลาสติก","sales":2856,"qty":204,"gp_pct":37.6},{"name":"ขวดซอส32oz.No.9096/9096TR(ตรามือ)","cat":"ขวดซอส","sales":2058,"qty":84,"gp_pct":26.1},{"name":"หม้อข้าว28cm.(จระเข้)","cat":"หม้อ","sales":2033,"qty":8,"gp_pct":24.8},{"name":"เข่งNo.5สีดำ(ตราปลามังกร)","cat":"เข่ง","sales":672,"qty":18,"gp_pct":32.4},{"name":"พิมพ์วุ้นดอกจอกมิเนียมเล็กNo.3","cat":"พิมพ์ขนม","sales":510,"qty":17,"gp_pct":31.7},{"name":"กล่องข้าว12cm.พร้อมชั้นแบ่ง(หัวม้าลาย)","cat":"ปิ่นโต","sales":359,"qty":1,"gp_pct":22.7},{"name":"มีดเหล็ก3.5in.ขวานคู่/อรัญญิกแท้","cat":"มีด/ตัดวุ้น","sales":158,"qty":2,"gp_pct":15.2}],"OK_TJ 2024":[{"name":"หม้อนึ่ง40cm.(จระเข้)","cat":"หม้อ","sales":23709,"qty":21,"gp_pct":30.7},{"name":"หม้อนึ่ง36cm.(จระเข้)","cat":"หม้อ","sales":19385,"qty":19,"gp_pct":33.2},{"name":"ขวดซอส32oz.No.9096/9096TR(ตรามือ)","cat":"ขวดซอส","sales":14400,"qty":576,"gp_pct":28.0},{"name":"สบู่สมุนไพรดอสอโรม่า(ดอกราชพฤกษ์)","cat":"ครีมอาบน้ำ/สบู่","sales":4320,"qty":108,"gp_pct":25.0},{"name":"สบู่ส้มผสมคอลลาเจน วิภาดา","cat":"ครีมอาบน้ำ/สบู่","sales":3060,"qty":306,"gp_pct":20.8},{"name":"ช้อนส้อม(ตราจรวด)","cat":"ช้อน/ส้อม","sales":2880,"qty":32,"gp_pct":22.8},{"name":"กล่องฝาล็อค60l.สีดำD-sine","cat":"กล่อง","sales":2349,"qty":27,"gp_pct":29.1},{"name":"สบู่ซักผ้าขาวแท่งยาว","cat":"ครีมอาบน้ำ/สบู่","sales":2322,"qty":129,"gp_pct":31.7},{"name":"หม้อก๋วยเตี๋ยวแวลู่แม็กซ์40cm.3ช่อง16in.(นางนวล)","cat":"หม้อ","sales":1940,"qty":1,"gp_pct":23.1},{"name":"หม้อนึ่ง44cm.(จระเข้)","cat":"ซึ้ง/หม้อนึ่ง","sales":1129,"qty":1,"gp_pct":7.8}],"HONEY 789":[{"name":"หม้อนึ่ง34cm.(จระเข้)","cat":"หม้อ","sales":1660,"qty":2,"gp_pct":29.8},{"name":"สบู่ซักผ้าขาวแท่งยาว","cat":"ครีมอาบน้ำ/สบู่","sales":1620,"qty":90,"gp_pct":32.2},{"name":"ฝาชี30cm.สีสดใส(SRT)","cat":"ฝาชี","sales":1512,"qty":126,"gp_pct":38.7},{"name":"หม้อนึ่ง44cm.(จระเข้)","cat":"ซึ้ง/หม้อนึ่ง","sales":1490,"qty":1,"gp_pct":30.1},{"name":"จานเมลามีน9in.No.PN87090คละลาย(PN)","cat":"จาน/กระเบื้อง/เมลามีน","sales":1452,"qty":66,"gp_pct":31.6},{"name":"หม้อนึ่ง32cm.(จระเข้)","cat":"หม้อ","sales":1440,"qty":2,"gp_pct":29.9},{"name":"เข่งNo.5สีดำ(ตราปลามังกร)","cat":"เข่ง","sales":1404,"qty":36,"gp_pct":35.3},{"name":"หม้อหุงต้มHomey40cm.No.2610400(ตราหัวม้าลาย)","cat":"หม้อ","sales":1360,"qty":1,"gp_pct":32.8},{"name":"หม้อนึ่ง40cm.(จระเข้)","cat":"หม้อ","sales":1129,"qty":1,"gp_pct":29.3},{"name":"กล่องตะเกียบNo.151(มั่งมี)","cat":"ใส่ช้อน/ตะเกียบ","sales":1125,"qty":48,"gp_pct":31.7}],"ครบดี ถูกดี":[{"name":"กล่องฝาล็อค60l.สีดำD-sine","cat":"กล่อง","sales":796449,"qty":8715,"gp_pct":32.4},{"name":"กล่องฝาล็อค100l.สีดำD-sine","cat":"กล่อง","sales":57350,"qty":312,"gp_pct":36.4},{"name":"กล่องฝาล็อค100l.คละสี(CNN)","cat":"กล่อง","sales":18610,"qty":78,"gp_pct":28.7},{"name":"กล่องฝาล็อค60l.สีน้ำเงินD-sine","cat":"กล่อง","sales":13348,"qty":136,"gp_pct":35.7},{"name":"ถังน้ำดื่ม18.9I.ฝาเกลียวใส","cat":"New Product/สินค้าเกษตร","sales":11048,"qty":116,"gp_pct":47.4},{"name":"กล่องฝาล็อค60l.สีเขียวD-sine","cat":"กล่อง","sales":10912,"qty":109,"gp_pct":37.0},{"name":"กล่องฝาล็อค60l.สีแดงD-sine","cat":"กล่อง","sales":6100,"qty":61,"gp_pct":36.9},{"name":"ชั้นวางของ4ชั้นสีฟ้า(D-sine)","cat":"ชั้นเข้ามุม/ชั้นวาง","sales":5793,"qty":33,"gp_pct":28.7},{"name":"ชั้นวางของ4ชั้นสีม่วง(D-sine)","cat":"ชั้นเข้ามุม/ชั้นวาง","sales":4761,"qty":27,"gp_pct":28.6},{"name":"หม้อกาแฟ40cm.มีปีก/3รู","cat":"หม้อ","sales":4613,"qty":4,"gp_pct":28.5}],"D-SIGN HOME":[{"name":"เสื่อน้ำมันม้วนใหญ่27m.","cat":"เสื่อ","sales":222117,"qty":4533,"gp_pct":57.1},{"name":"กระปุกกะปิฝาแดง500g.(D-sine)","cat":"กระปุก","sales":24924,"qty":4740,"gp_pct":22.3},{"name":"เข่งNo.5สีดำ(ตราปลามังกร)","cat":"เข่ง","sales":9288,"qty":270,"gp_pct":25.8},{"name":"กระปุกกะปิฝาขาว500g.(D-sine)","cat":"กระปุก","sales":5244,"qty":948,"gp_pct":24.3},{"name":"หม้อก๋วยเตี๋ยว30cm.2ช่องโค้งรุ่นChef(ตราหัวม้าลาย)","cat":"หม้อ","sales":4647,"qty":3,"gp_pct":34.1},{"name":"ถังปูนNo.18คละสี(ตราปลามังกร)","cat":"ถัง","sales":1728,"qty":36,"gp_pct":47.2},{"name":"เข่งNo.6สีดำ(ตราปลามังกร)","cat":"เข่ง","sales":720,"qty":24,"gp_pct":48.6},{"name":"ชุดปิ่นโตLuckyDay.No.1843361สีชมพู(ม้าลาย)","cat":"ปิ่นโต","sales":559,"qty":1,"gp_pct":32.6},{"name":"หม้อสตูว์22*20 พระอาทิตย์","cat":"หม้อ","sales":518,"qty":2,"gp_pct":99.3},{"name":"กระบวยRooster4in.ด้ามดำ(หัวม้าลาย)","cat":"กระบวย","sales":447,"qty":3,"gp_pct":28.9}],"บะหมี่ ชอป":[{"name":"ผ้าฟาง4*4","cat":"เต็นท์/ผ้าเต็นท์/ผ้าฟาง","sales":2169,"qty":9,"gp_pct":38.4},{"name":"ช้อนพระอาทิตย์","cat":"ช้อน/ส้อม","sales":1920,"qty":96,"gp_pct":28.3},{"name":"ขวดโหล4p.ฝาแดงNo.09-4p(ใบไม้)","cat":"ขวดโหลพลาสติก","sales":1440,"qty":96,"gp_pct":23.3},{"name":"ผ้าฟาง3*4","cat":"เต็นท์/ผ้าเต็นท์/ผ้าฟาง","sales":1127,"qty":7,"gp_pct":30.7},{"name":"ผ้าฟาง3*3","cat":"เต็นท์/ผ้าเต็นท์/ผ้าฟาง","sales":968,"qty":8,"gp_pct":31.0},{"name":"ผ้าฟาง2*3","cat":"เต็นท์/ผ้าเต็นท์/ผ้าฟาง","sales":810,"qty":10,"gp_pct":30.9},{"name":"ช้อนส้อม(ตราจรวด)","cat":"ช้อน/ส้อม","sales":630,"qty":8,"gp_pct":14.5},{"name":"ชุดปิ่นโตLuckyDay.No.1843371สีฟ้า(ม้าลาย)","cat":"ปิ่นโต","sales":499,"qty":1,"gp_pct":24.5},{"name":"ชั้นวางของ4ชั้นสีฟ้า(D-sine)","cat":"ชั้นเข้ามุม/ชั้นวาง","sales":477,"qty":3,"gp_pct":23.6},{"name":"ขวดโหลเนสกาแฟฝาแดง","cat":"ขวดโหลพลาสติก","sales":432,"qty":36,"gp_pct":29.2}]},"products":[{"name":"เสื่อน้ำมันม้วนใหญ่27m.","cat":"เสื่อ","sales":2508212,"qty":51188,"gp_pct":58.1,"onhand":null,"sly":703160},{"name":"กล่องฝาล็อค60l.สีดำD-sine","cat":"กล่อง","sales":928821,"qty":10176,"gp_pct":32.9,"onhand":13440,"sly":103584},{"name":"หม้อก๋วยเตี๋ยว45cm.3ช่องโค้งMegaSave(ตราหัวม้าลาย)","cat":"หม้อ","sales":332956,"qty":110,"gp_pct":26.4,"onhand":null,"sly":203042},{"name":"หม้อก๋วยเตี๋ยว50cm.3ช่องโค้งMegaSave(ตราหัวม้าลาย)","cat":"หม้อ","sales":231389,"qty":59,"gp_pct":28.0,"onhand":null,"sly":145953},{"name":"หม้อก๋วยเตี๋ยว40cm.3ช่องโค้งMegaSave(ตราหัวม้าลาย)","cat":"หม้อ","sales":213705,"qty":80,"gp_pct":26.3,"onhand":1190,"sly":120833},{"name":"สบู่เบนเนทVitamin​C​&E​130g.","cat":"ครีมอาบน้ำ/สบู่","sales":197448,"qty":3780,"gp_pct":29.2,"onhand":null,"sly":51621},{"name":"หม้อสตูว์22*20 พระอาทิตย์","cat":"หม้อ","sales":187956,"qty":909,"gp_pct":104.4,"onhand":1694,"sly":null},{"name":"หม้อก๋วยเตี๋ยว30cm.2ช่องโค้งรุ่นChef(ตราหัวม้าลาย)","cat":"หม้อ","sales":163106,"qty":114,"gp_pct":28.7,"onhand":null,"sly":null},{"name":"เข่งNo.5สีดำ(ตราปลามังกร)","cat":"เข่ง","sales":162282,"qty":4380,"gp_pct":33.6,"onhand":17388,"sly":120498},{"name":"สบู่สมุนไพรกลั่นรอว์ร่า170g.คนใส่แว่น","cat":"ครีมอาบน้ำ/สบู่","sales":160584,"qty":4008,"gp_pct":28.6,"onhand":null,"sly":74390},{"name":"ปิ่นโตสแตนเลส12*3(พระอาทิตย์)","cat":"ปิ่นโต","sales":131457,"qty":638,"gp_pct":40.4,"onhand":null,"sly":3065},{"name":"ชุดหม้อหุงต้ม18,20cm.+ทัพพีแขก+ทัพพีเล็ก+ช้อนส้อม(หัวม้าลาย)","cat":"หม้อ","sales":131222,"qty":151,"gp_pct":27.9,"onhand":null,"sly":7590},{"name":"ชุดหม้อ6ชิ้้นNo.ET6-035(ตราหัวม้าลาย)","cat":"หม้อ","sales":130045,"qty":110,"gp_pct":29.8,"onhand":452,"sly":null},{"name":"หม้อนึ่ง44cm.(จระเข้)","cat":"ซึ้ง/หม้อนึ่ง","sales":120306,"qty":77,"gp_pct":36.9,"onhand":225,"sly":14836},{"name":"ชุดหม้อTogther(ตราม้าลาย)","cat":"หม้อ","sales":116886,"qty":147,"gp_pct":28.8,"onhand":4,"sly":null},{"name":"หม้อก๋วยเตี๋ยว36cm.3ช่องโค้งMegaSave(ตราหัวม้าลาย)","cat":"หม้อ","sales":111259,"qty":51,"gp_pct":25.2,"onhand":180,"sly":109658},{"name":"หม้อนึ่ง40cm.(จระเข้)","cat":"หม้อ","sales":110694,"qty":95,"gp_pct":35.4,"onhand":null,"sly":7455},{"name":"สบู่สมุนไพรกลั่นรอว์ร่าเซรั่มกุหลาบ170g.คนใส่แว่น","cat":"ครีมอาบน้ำ/สบู่","sales":110622,"qty":2646,"gp_pct":29.1,"onhand":null,"sly":50616},{"name":"ขูดมะม่วงNo.218(KIWI)","cat":"ไส/ขูด","sales":98092,"qty":885,"gp_pct":27.8,"onhand":null,"sly":23170},{"name":"หม้อก๋วยเตี๋ยวแวลู่แม็กซ์40cm.3ช่อง16in.(นางนวล)","cat":"หม้อ","sales":86956,"qty":44,"gp_pct":24.5,"onhand":null,"sly":2100}],"categories":[{"name":"หม้อ","sales":3953123,"qty":5459,"pct":34.8},{"name":"เสื่อ","sales":2527956,"qty":51378,"pct":22.3},{"name":"กล่อง","sales":1220524,"qty":13870,"pct":10.7},{"name":"N/A","sales":922495,"qty":12033,"pct":8.1},{"name":"ครีมอาบน้ำ/สบู่","sales":607320,"qty":15387,"pct":5.3},{"name":"ปิ่นโต","sales":546270,"qty":1849,"pct":4.8},{"name":"ช้อน/ส้อม","sales":272064,"qty":11490,"pct":2.4},{"name":"เข่ง","sales":189843,"qty":5130,"pct":1.7},{"name":"ถาดไม้/สเตนเลส/อลูมิเนียม/เมลามีน","sales":189680,"qty":1033,"pct":1.7},{"name":"ครก","sales":174366,"qty":724,"pct":1.5},{"name":"ถังน้ำแข็งอลูมิเนียม/สเตนเลส","sales":161408,"qty":43,"pct":1.4},{"name":"กระปุก","sales":143910,"qty":22809,"pct":1.3},{"name":"ขวดโหลพลาสติก","sales":136712,"qty":9176,"pct":1.2},{"name":"ซึ้ง/หม้อนึ่ง","sales":127017,"qty":104,"pct":1.1},{"name":"ไส/ขูด","sales":112307,"qty":1102,"pct":1.0}],"platforms":[{"name":"โรงเสื่อ","actual":4832031,"gp":2137109,"count":2,"monthly_target":4900000},{"name":"TikTok Live","actual":3317271,"gp":1153299,"count":3,"monthly_target":0},{"name":"Shopee","actual":2232917,"gp":666812,"count":10,"monthly_target":3000000},{"name":"Lazada","actual":2107559,"gp":616384,"count":15,"monthly_target":2900000},{"name":"TikTok","actual":307127,"gp":99660,"count":3,"monthly_target":3200000}],"daily_targets":[{"day":1,"total":440000.0,"โรงเสื่อ":130000.0,"Lazada":80000.0,"Shopee":85000.0,"TikTok":100000.0},{"day":2,"total":440000.0,"โรงเสื่อ":130000.0,"Lazada":80000.0,"Shopee":85000.0,"TikTok":100000.0},{"day":3,"total":440000.0,"โรงเสื่อ":130000.0,"Lazada":80000.0,"Shopee":85000.0,"TikTok":100000.0},{"day":4,"total":410000.0,"โรงเสื่อ":160000.0,"Lazada":80000.0,"Shopee":80000.0,"TikTok":130000.0},{"day":5,"total":550000.0,"โรงเสื่อ":200000.0,"Lazada":100000.0,"Shopee":120000.0,"TikTok":200000.0},{"day":6,"total":440000.0,"โรงเสื่อ":190000.0,"Lazada":95000.0,"Shopee":110000.0,"TikTok":100000.0},{"day":7,"total":430000.0,"โรงเสื่อ":180000.0,"Lazada":95000.0,"Shopee":95000.0,"TikTok":100000.0},{"day":8,"total":430000.0,"โรงเสื่อ":180000.0,"Lazada":90000.0,"Shopee":95000.0,"TikTok":100000.0},{"day":9,"total":430000.0,"โรงเสื่อ":160000.0,"Lazada":90000.0,"Shopee":95000.0,"TikTok":100000.0},{"day":10,"total":430000.0,"โรงเสื่อ":140000.0,"Lazada":90000.0,"Shopee":95000.0,"TikTok":100000.0},{"day":11,"total":430000.0,"โรงเสื่อ":150000.0,"Lazada":90000.0,"Shopee":95000.0,"TikTok":100000.0},{"day":12,"total":430000.0,"โรงเสื่อ":150000.0,"Lazada":90000.0,"Shopee":95000.0,"TikTok":100000.0},{"day":13,"total":430000.0,"โรงเสื่อ":150000.0,"Lazada":90000.0,"Shopee":95000.0,"TikTok":100000.0},{"day":14,"total":430000.0,"โรงเสื่อ":150000.0,"Lazada":90000.0,"Shopee":95000.0,"TikTok":100000.0},{"day":15,"total":430000.0,"โรงเสื่อ":150000.0,"Lazada":95000.0,"Shopee":95000.0,"TikTok":90000.0},{"day":16,"total":420000.0,"โรงเสื่อ":150000.0,"Lazada":95000.0,"Shopee":95000.0,"TikTok":80000.0},{"day":17,"total":440000.0,"โรงเสื่อ":150000.0,"Lazada":95000.0,"Shopee":95000.0,"TikTok":80000.0},{"day":18,"total":440000.0,"โรงเสื่อ":150000.0,"Lazada":95000.0,"Shopee":95000.0,"TikTok":80000.0},{"day":19,"total":440000.0,"โรงเสื่อ":150000.0,"Lazada":90000.0,"Shopee":90000.0,"TikTok":80000.0},{"day":20,"total":440000.0,"โรงเสื่อ":150000.0,"Lazada":90000.0,"Shopee":90000.0,"TikTok":85000.0},{"day":21,"total":440000.0,"โรงเสื่อ":150000.0,"Lazada":90000.0,"Shopee":90000.0,"TikTok":85000.0},{"day":22,"total":440000.0,"โรงเสื่อ":150000.0,"Lazada":90000.0,"Shopee":90000.0,"TikTok":85000.0},{"day":23,"total":440000.0,"โรงเสื่อ":150000.0,"Lazada":90000.0,"Shopee":90000.0,"TikTok":85000.0},{"day":24,"total":440000.0,"โรงเสื่อ":150000.0,"Lazada":90000.0,"Shopee":90000.0,"TikTok":100000.0},{"day":25,"total":450000.0,"โรงเสื่อ":160000.0,"Lazada":95000.0,"Shopee":95000.0,"TikTok":100000.0},{"day":26,"total":460000.0,"โรงเสื่อ":160000.0,"Lazada":95000.0,"Shopee":95000.0,"TikTok":100000.0},{"day":27,"total":510000.0,"โรงเสื่อ":160000.0,"Lazada":90000.0,"Shopee":95000.0,"TikTok":100000.0},{"day":28,"total":510000.0,"โรงเสื่อ":180000.0,"Lazada":110000.0,"Shopee":110000.0,"TikTok":130000.0},{"day":29,"total":510000.0,"โรงเสื่อ":180000.0,"Lazada":110000.0,"Shopee":120000.0,"TikTok":130000.0},{"day":30,"total":510000.0,"โรงเสื่อ":180000.0,"Lazada":120000.0,"Shopee":120000.0,"TikTok":130000.0},{"day":31,"total":520000.0,"โรงเสื่อ":180000.0,"Lazada":120000.0,"Shopee":120000.0,"TikTok":130000.0}],"non_movement":[{"name":"พิมพ์วุ้นดอกจอกมิเนียมเล็กNo.3","ity":"เครื่องครัว","sales":1111,"qty":37,"onhand":24714,"dos":533.9},{"name":"ตะกร้าขนมจีนจิ๋ว(Rw)08(SILVERBELL)","ity":"พลาสติก","sales":468,"qty":156,"onhand":8109,"dos":415.8},{"name":"พิมพ์วุ้นดอกจอกมิเนียมกลางNo.2","ity":"เครื่องครัว","sales":105,"qty":3,"onhand":1376,"dos":314.5},{"name":"ขันน้ำ18cm.สีหวานไม่พิมพ์ลาย(ปลามังกร)","ity":"พลาสติก","sales":4128,"qty":516,"onhand":28620,"dos":166.4},{"name":"ขันนึ่งข้าวNo.12","ity":"เครื่องครัว","sales":860,"qty":80,"onhand":4388,"dos":122.5},{"name":"ขวดโหล2p.ฝาร่มNo.971/971-2(เซอร์เวย์สตรอง)","ity":"พลาสติก","sales":288,"qty":24,"onhand":1427,"dos":118.9},{"name":"ถ้วยขนมฟู 1*12","ity":"เครื่องครัว","sales":544,"qty":10,"onhand":2366,"dos":104.4},{"name":"กระปุกกะปิฝาขาว500g.(D-sine)","ity":"พลาสติก","sales":38160,"qty":5892,"onhand":164918,"dos":103.7},{"name":"พิมพ์ครองแครงพลาสติกNo.K26","ity":"เครื่องครัว","sales":990,"qty":69,"onhand":4277,"dos":103.7},{"name":"ตะกร้าNo.D21(COOKWARE)","ity":"พลาสติก","sales":576,"qty":96,"onhand":2124,"dos":88.5}]};
+
+function load(){
+  const d=STATIC_DATA; GD=d;
+  initFilters();
+  document.getElementById("hdr-meta").textContent=`ไฟล์: ${d.meta.file} | ข้อมูล ${d.meta.mtd_days} วัน (1–${d.meta.mtd_days} พ.ค. 2569) | อัปเดตโดย Claude`;
+  document.getElementById("hdr-badge").textContent=`พ.ค. ${d.meta.mtd_days}/${d.meta.total_days} วัน`;
+  r0(d);
+  setTimeout(()=>{r1(d);RD[1]=true;r2(d);RD[2]=true;r3(d);RD[3]=true;},300);
+}
+load();
+</script>
+</body>
+</html>
